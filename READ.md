@@ -1,641 +1,605 @@
-# 냉장고 문지기 대학 발표자료
+# 냉장고 문지기 발표 설명
 
-보유 식재료와 유통기한을 바탕으로 오늘 만들 메뉴와 부족한 재료를 계산하는 반응형 웹앱입니다.
+두부계란전 2인분을 만들려면 계란 한 개가 더 필요합니다. 이 발표는 부족한 재료를 장바구니에 담고, 집에 가져온 뒤 재고를 수정해 같은 메뉴가 준비 완료로 바뀌는 장면을 중심으로 구성했습니다.
 
-**발표 분량** 24장, 예상 12분. 배포 사이트 공개 화면 2장과 첨부 소스를 실행해 새로 찍은 화면 28장을 사용합니다.
-
-- [발표용 PowerPoint](artifacts/02-presentation.pptx)
-- [프로젝트 분석 및 발표 준비자료 PDF](artifacts/01-project-analysis.pdf)
+- [발표용 PowerPoint · 36장](artifacts/02-presentation.pptx)
 - [12분 발표 원고 PDF](artifacts/03-script-12min.pdf)
-- [서비스 배포 주소](https://fridge-guardian.vercel.app/)
-
-## 목차
-
-1. [프로젝트 전체 분석](#1-프로젝트-전체-분석)
-2. [핵심 특징과 차별점](#2-핵심-특징과-차별점)
-3. [PPT 전체 목차](#3-PPT-전체-목차)
-4. [슬라이드별 구성과 화면 해설](#4-슬라이드별-구성과-화면-해설)
-5. [직접 캡처와 화면 출처](#5-직접-캡처와-화면-출처)
-6. [12분 발표 원고](#6-12분-발표-원고)
-7. [팀원별 역할 분배](#7-팀원별-역할-분배)
-8. [예상 질문과 모범 답변](#8-예상-질문과-모범-답변)
-9. [평가 기준별 점검](#9-평가-기준별-점검)
+- [프로젝트 분석 및 슬라이드 해설 PDF](artifacts/01-project-analysis.pdf)
+- [프로젝트 소스](https://github.com/joouseong/fridge-guardian)
+- [배포 사이트](https://fridge-guardian.vercel.app/)
 
 ## 1. 프로젝트 전체 분석
 
-### 개발 배경과 해결할 문제
+집에 있는 재료의 수량과 유통기한을 정리하고, 그 기록으로 만들 수 있는 요리를 찾는 웹 애플리케이션입니다. 냉장고에 남은 재료를 잊기 쉽고, 같은 음식을 여러 번 사거나 메뉴마다 필요한 양을 다시 확인해야 한다는 문제에서 시작했습니다. 1인 가구와 요리 초보자에게 특히 필요한 동작을 골랐습니다.
 
-구매 직후에는 재료의 수량과 기한을 알 수 있지만, 며칠이 지나면 어떤 재료가 얼마 남았는지 판단하기 어렵다. 냉장고 문지기는 재고와 기한을 한곳에 기록하고 그 데이터를 메뉴 선택에 다시 사용한다. 장보기 목록과 부족 수량까지 연결해 다음 구매 전에 재고를 확인할 수 있게 했다.
+기존 Fridge Gatekeeper의 재고 관리와 추천 흐름을 바탕으로 샘플 레시피, 사진 등록 규칙, 사용자 설정, 장바구니와 알림을 붙였습니다. 화면은 React와 Vite, 서버는 Java와 Spring Boot를 사용합니다. 운영 설계는 MySQL에 사용자 재고와 공통 레시피를 저장합니다.
 
-### 주요 사용자와 이용 목적
-
-기획의 주요 대상은 1인 가구와 요리 초보자, 유통기한 관리가 필요한 사용자다. 1·2인분을 선택해 필요한 양을 확인하고, 임박한 재료가 있는 날에는 대시보드에서 먼저 챙길 품목을 찾을 수 있다. 기대 효과는 식재료 낭비와 중복 구매 감소다. 폐기량이나 사용 전후 변화의 실측 결과는 확인 필요.
-
-### 개발 과정과 기획의 출처
-
-설계 문서는 Fridge_Gatekeeper-main에서 Spring Boot·React 구조, 재고 관리, 수량 환산·추천과 AI 채팅을 이어받았다고 설명한다. freshfridge_capstone에서는 샘플 조리 순서, 일치율과 이미지 업로드 규칙을 반영했다. 현재 코드에는 JWT 기반 인증, 개인화 추천, AI 레시피 생성, 자정 배치, 장바구니가 있다. 실제 팀원별 담당과 개발 일정은 확인 필요.
-
-### 발표 검증 자료
-
-2026.12.02 배포 사이트에서 공개 화면을 직접 찍었습니다. 12월 3일에는 첨부 소스를 격리된 로컬 환경에서 실행해 재고 등록, 알림, 추천, 장바구니와 AI 화면을 새로 캡처했습니다.
-
-### 시스템 구조
-
-같은 출처의 요청을 Vercel에서 Render 주소로 연결합니다. Spring Boot에서 JWT와 입력을 검사한 후 JPA로 사용자 재고와 공통 레시피를 읽습니다. 운영 DB 공급자와 실제 중계 구성은 확인이 필요합니다.
-
-```mermaid
-flowchart LR
-  A["브라우저 React 화면"] --> B["Vercel API 경로 전달"]
-  B --> C["Spring Boot 인증 · 재고 · 추천"]
-  C --> D[("MySQL 사용자별 재고와 공통 레시피")]
-  C --> E["OpenAI · 상품 데이터 · OAuth"]
-```
-
-| 계층 | 기술과 도구 | 담당 역할 |
-| --- | --- | --- |
-| 화면 | JavaScript·JSX, React 19, Vite 8 | 대시보드·재고·추천 상세를 컴포넌트로 구성한다. Vite는 개발 서버와 프록시, 정적 빌드를 담당한다. |
-| 서버 | Java 21, Spring Boot 4.1.1, Spring Security, Data JPA | REST 요청을 기능별 Controller로 받고, Service에서 인증 결과와 식재료 규칙을 적용한다. JPA Repository로 데이터를 조회한다. |
-| 저장·배치 | MySQL 8, Flyway, Spring Scheduler·Batch 6 | 계정·재고·레시피의 관계와 고유 제약을 DB에 둔다. Flyway로 스키마를 버전 관리하고, 스케줄러로 자정 알림 작업을 실행한다. |
-| 연동·개발 | OpenAI Responses API, html5-qrcode, Node.js, Maven Wrapper, Docker Compose, JUnit, Playwright | AI 생성과 영수증 판독, 브라우저 바코드 인식을 연동한다. 실행 스크립트·단위 테스트·데스크톱과 모바일 E2E 시나리오로 재현성을 높인다. |
-
-### 저장 구조
-
-| 테이블 | 관계와 저장 방식 |
+| 동작 | 화면에서 할 수 있는 일 |
 | --- | --- |
-| users · ingredients | 1:N. ingredients의 user_id로 사용자 재고를 조회하고, 유통기한을 입력하지 않으면 NULL을 저장한다. |
-| recipes · recipe_ingredients | 1:N. 기본 인분과 조리법은 recipes에, 필요 재료의 이름·기본 수량·단위는 recipe_ingredients에 둔다. |
-| user_preferences · excluded_items | 설정은 사용자당 최대 1개다. 제외 재료는 알레르기·비선호 유형으로 여러 건을 저장한다. |
-| ai_recipes · shopping_items · notifications | 사용자별 AI 이력 JSON, 구매 체크 목록과 기한 알림이다. 알림은 재고 행에 연결하고 재료·유형·날짜 조합으로 중복을 막는다. |
+| 확인 | 대시보드에서 전체·임박·만료 건수와 기한이 가까운 품목을 살핀다. 달력에서 날짜를 골라 그날까지인 재료를 본다. |
+| 등록 | 목록 고르기, 장본 목록 붙여넣기, 상품 바코드 조회, 영수증 사진 입력을 이용한다. 저장 전에 실제 보유량과 기한을 확인한다. |
+| 추천 | 내 재고를 바탕으로 추천 목록을 확인하고 인분을 선택한다. 필요량, 보유량, 부족량을 한 화면에서 비교한다. |
+| 장보기 | 부족 재료를 장바구니에 넣고 구매 여부를 체크한다. 집에 돌아와 실제 재고 수량을 수정하면 추천이 갱신된다. |
+| 개인화와 AI | 매운맛·알레르기·비선호 조건을 저장하고 추천을 거른다. AI 요리는 사용 재료부터 고르고, 기본 요리 도우미는 재고와 공통 레시피로 답을 제안한다. |
 
-### 구현한 기능
+### 화면과 데이터 처리
 
-- **식재료 등록과 수정** 목록 선택, 붙여넣기, 직접 입력, 바코드와 영수증으로 등록한다. 바코드는 캐시·식품안전나라 C005(키 설정 시)·Open Food Facts를 이용한다. 사진 업로드는 JPG·PNG·WEBP 파일 내용과 5MB 제한을 검사한다. 재고 수정은 version을 확인해 충돌 시 409를 반환한다.
-- **대시보드와 알림** 등록한 유통기한과 Asia/Seoul 기준 오늘을 비교한다. 날짜 미등록은 별도 상태로 표시한다. 대시보드는 임박 재료, 기한이 가까운 카드, 달력을 제공하고, 자정 배치는 오늘부터 3일 후까지의 임박 및 전날 만료를 앱 알림에 적재한다.
-- **기본 레시피 추천과 개인화** 1·2인분별로 필요량을 환산하고, 만료되지 않은 재고만 비교한다. 동의어를 정규화하고 같은 품목의 호환 단위 수량을 합산한다. 목록에서는 알레르기·비선호와 매운맛 한도를 반영한다. 일치율을 먼저 보고, 동률이면 임박 활용 수와 부족 종류, 조리 시간을 순서대로 비교한다.
-- **AI 레시피·AI 요리 도우미** 생성은 선택한 본인 재고 1~12개와 인분을 받는다. JSON Schema와 서버 검증을 거쳐 결과를 저장한다. 별도의 채팅은 재고와 검증된 기본 레시피 후보를 활용하고, 사용자가 기본 추천 모드를 선택할 수도 있다.
-- **장보기 연결** 부족 재료가 1~2종이면 기본 레시피 상세에 쇼핑몰 검색 링크가 표시된다. 장바구니 추가 시 서버가 해당 인분과 현재 재고를 기준으로 부족량을 다시 계산하며 앱에서 산 항목을 체크할 수 있다.
+| 담당 | 개발 환경 | 프로젝트에서 쓰인 방식 |
+| --- | --- | --- |
+| 화면 | React · Vite · JavaScript | 사용자 입력을 받아 API에 요청합니다. 응답에 따라 재고·부족량·목록을 다시 표시합니다. |
+| 서버 | Java · Spring Boot · JPA | 로그인한 사용자의 재고와 레시피를 비교합니다. 등록, 날짜 계산, 저장 결과를 화면으로 돌려줍니다. |
+| 데이터 | MySQL · Flyway | 재고와 설정, 장바구니는 계정별로 저장합니다. 기준 레시피는 공통 데이터에서 조회합니다. |
+| 배포 | Vercel · Render 경로 설정 | Vercel API 경로가 설정된 서버 주소로 이어집니다. 운영 DB 공급자와 현재 설정은 확인이 필요합니다. |
+| 외부 연동 | 상품 바코드 조회 · OpenAI 연결 코드 | 상품 정보와 모의 AI 응답의 반환 흐름을 로컬에서 살폈습니다. |
 
-### 개발 중 적용한 해결 방식
+여러 줄의 장본 목록을 초안으로 풀고 검토 후 한꺼번에 저장합니다. 재고 정보에는 날짜를 저장하고 조회 시 남은 일수를 계산합니다. 인분을 바꾸면 기준 레시피의 필요량을 조정한 뒤 기한이 지나지 않은 재고와 비교합니다. 장바구니 체크와 실제 재고 변경은 화면에서 각각 저장합니다.
+
+### 개발 중 다룬 문제
 
 - **D-Day 갱신 부담** PRD의 매일 차감 제안은 모든 재고 행을 다시 쓰고 자정 작업에 화면 정확도를 의존시킨다. 유통기한 날짜를 저장하고 조회 시 서버에서 남은 일수를 산출했다. 배치는 대상 알림 적재만 담당한다.
 - **저장 재시도의 중복 위험** 목록 등록 요청의 UUID와 본문 해시를 저장한다. 같은 사용자·UUID·본문은 이전 결과를 반환하고 UUID가 같고 본문이 다르면 409를 반환한다. 사용자 행 잠금과 트랜잭션으로 동시 재시도에서 등록과 처리 기록을 함께 관리한다.
 - **동시 인증 갱신** Access Token은 브라우저 메모리, Refresh Token은 HttpOnly·SameSite=Strict 쿠키로 관리한다. 갱신 시 새 Refresh Token을 발행하므로 여러 요청이 각각 갱신하면 충돌할 수 있다. `api.js`는 진행 중인 갱신 요청을 공유하고 원 요청을 한 번만 재시도한다.
 
-### 검증 범위와 구현 결과
+위 기술 대응은 소스에 남은 구현을 기준으로 정리했습니다. 실제 개발 날짜와 담당자, 최초 오류를 발견한 과정은 **확인 필요**입니다.
 
-- **배포 공개 화면** 로그인과 모바일 회원가입은 2026.12.02에 직접 캡처했습니다. 12월 3일에 배포 상태 API를 다시 조회했을 때는 시간 초과됐습니다. 로그인 후 기능은 첨부 소스를 로컬에서 실행한 화면으로 보여 줍니다.
-- **첨부본 검사** 원본 프런트 단위 27건과 Vite 빌드는 통과했습니다. 추천 단위 18건도 통과했습니다. 백엔드 전체 129건 중 61건은 테스트 DB H2가 V10의 다중 열 추가 구문을 처리하지 못해 초기화 오류가 났습니다. 프런트 lint는 중계 파일의 전역 이름 규칙 관련 오류 9건을 보고했습니다.
-- **격리 사본의 테스트** 로컬 시연 사본에서만 V10의 ALTER TABLE을 열 하나씩 추가하는 두 문장으로 나눴습니다. 추천·배치·재고·장바구니·AI 연동의 지정 테스트 38건이 통과했습니다.
-- **이번 화면 실행** 재고 12건 중 임박 4건과 만료 1건, 일괄 등록 재시도의 재고 ID 일치, 바코드 상품 조회, 2인분 계란 1개 부족, 구매 체크, 개인 설정과 알림 4건 생성·읽음을 확인했습니다.
-- **모의 응답과 확인 필요** 영수증과 AI 결과는 로컬 모의 응답을 실제 서버 경로에 통과시킨 시연입니다. 실제 OpenAI 호출, 운영 소셜 로그인 왕복, 실물 카메라 인식, 기본 자정 시각의 운영 실행과 운영 DB 공급자는 확인이 필요합니다.
+### 구현 결과와 개선 방향
 
-### 향후 개선
+- **재고 조회** 총 12품목, 임박 4품목, 만료 1품목을 확인했습니다. 달력에서 날짜별 해당 품목을 비교했습니다.
+- **목록 등록** 붙여넣은 브로콜리 250g과 바나나 2개를 확인하고 한 번에 저장했습니다. 동일한 등록 요청을 다시 보내도 같은 등록 결과가 돌아왔습니다.
+- **장보기 전후** 두부계란전 2인분에 계란 1개가 부족했습니다. 구매한 품목을 체크한 뒤 재고를 3개로 수정하자 준비 완료가 표시됐습니다.
+- **다른 입력 방법** 숫자 바코드로 Nutella 상품 정보를 불러왔습니다. 영수증 업로드 이후의 검토 단계와 AI 레시피 결과·이력은 로컬 모의 응답에서 확인했습니다.
 
-- **통합 테스트** 운영과 같은 MySQL 8.4로 CI에서 Flyway와 통합 테스트를 실행한다. H2는 원하는 경우 동일한 스키마 효과를 내는 호환 전략을 별도로 검토한다.
-- **운영 복구** 사진을 객체 스토리지나 영속 볼륨에 보관하고, 미처리 날짜 알림의 재실행과 작업 상태 관측을 추가하는 방안을 검토한다.
-- **제품 개선** 상품 표시 날짜와 AI 추정 기한의 입력 출처를 관리하고, 원한다면 가족 공유와 푸시·이메일 알림을 확장한다. 폐기량·재구매 횟수 지표를 수집해 효과를 확인할 수 있다.
+실제 영수증 인식 품질과 AI 응답, 운영과 동일한 MySQL 환경에서의 배치 실행은 **확인 필요**입니다. 기한 임박 알림의 전달 채널 확대와 입력 값의 수정 안내는 향후 개선 항목입니다.
 
-주요 근거는 첨부 ZIP의 docs/PRD.md, docs/DESIGN.md, docs/api.md, database/README.md, frontend/vercel.json, backend/pom.xml, Flyway V1~V11과 기능별 코드에 있습니다.
+## 2. 핵심 특징과 시연의 차별점
 
-## 2. 핵심 특징과 차별점
+- **지금 먹어야 할 재료** 유통기한이 임박한 재료를 홈, 달력, 목록에서 찾아볼 수 있습니다.
+- **지금 만들 수 있는 메뉴** 메뉴별로 1인분과 2인분의 필요량을 다시 확인할 수 있습니다. 재료 종류가 모두 일치해도 양이 부족하면 상세 화면에 부족량을 표시합니다.
+- **다음 장보기까지 연결** 부족한 품목을 그대로 구매 목록에 넣습니다. 집에 돌아와 실제로 들여온 양을 기록하면 같은 메뉴의 준비 상황에 반영됩니다.
+- **한 번에 등록** 품목을 여러 줄 붙여넣거나 사진에서 읽어 온 초안을 확인하고 한꺼번에 저장할 수 있습니다.
 
-- **재고에서 메뉴 선택까지 연결** 메모형 기록이나 레시피 검색 기능과 비교할 때 설명할 수 있는 구현상의 특징은 등록된 재고를 사용해 레시피의 순서와 부족량을 사용자별로 다시 계산한다는 점이다.
-- **일치율과 수량 판단의 분리** 종류 일치율 100%인 메뉴에도 부족량을 표시한다. 오늘 바로 요리할 수 있는 메뉴만 보는 필터는 모든 필요 수량이 충분한 결과를 사용한다.
-- **일반 추천과 AI 생성의 공존** 기본 추천은 DB 레시피와 재고에 기반해 반복 가능하다. AI 생성은 선택 재료에 대한 새로운 조리법을 제공하며 결과 구조와 제외 재료를 서버에서 검사한다.
-
-### 두부계란전 2인분의 실제 비교
-
-| 재료 | 필요량 | 보유량 | 부족량 |
+| 2인분 시연 | 필요량 | 보유량 | 결과 |
 | --- | --- | --- | --- |
-| 두부 | 1모 | 1모 | 0 |
-| 계란 | 3개 | 2개 | 1개 |
-| 소금 | 2g | 20g | 0 |
-| 식용유 | 15mL | 150mL | 0 |
+| 2인분 선택 | 계란 3개 | 계란 2개 | 계란 1개 부족 |
+| 구매 체크 | 계란 3개 | 계란 2개 | 장바구니에 체크 표시 |
+| 재고 수량 3으로 수정 후 | 계란 3개 | 계란 3개 | 준비 완료 |
 
-첨부 레시피와 시연 재고를 비교했을 때 종류 일치율은 100%이고, 2인분에 계란 1개가 부족했습니다. 기본 레시피의 조리 가능 여부는 모든 필요 수량을 충족할 때 참입니다.
+<details>
+<summary>배포에서 본 2인분 장보기 전후</summary>
 
-```java
-public static int rate(int matched, int required) {
-    return required == 0 ? 0 : Math.round(100f * matched / required);
-}
-```
+| 달걀 2개 · 1개 부족 | 달걀 3개 · 준비 완료 |
+| --- | --- |
+| ![달걀 1개가 부족한 화면](screenshots/usage/recipe-two-servings.png) | ![달걀 3개를 저장한 뒤 준비 완료 화면](screenshots/usage/recipe-two-after-stock.png) |
+
+</details>
 
 ## 3. PPT 전체 목차
 
-| 번호 | 슬라이드 | 배정 | 누적 |
-| --- | --- | --- | --- |
-| 01 | 냉장고 문지기 | 0:20 | 0:20 |
-| 02 | 장을 본 뒤에도 생기는 세 가지 문제 | 0:30 | 0:50 |
-| 03 | 사용자가 앱에서 하는 일 | 0:30 | 1:20 |
-| 04 | 개발 기반과 기술 선택 | 0:30 | 1:50 |
-| 05 | 추천 요청이 지나가는 경로 | 0:35 | 2:25 |
-| 06 | 계정 재고와 공통 레시피의 관계 | 0:32 | 2:57 |
-| 07 | 로그인과 사용자별 재고 | 0:25 | 3:22 |
-| 08 | 대시보드와 유통기한 캘린더 | 0:35 | 3:57 |
-| 09 | 유통기한 계산과 앱 내 알림 | 0:30 | 4:27 |
-| 10 | 내 냉장고에서 재료를 찾고 수정하기 | 0:30 | 4:57 |
-| 11 | 장본 목록을 한 번에 등록하기 | 0:35 | 5:32 |
-| 12 | 바코드는 상품 입력을 줄인다 | 0:25 | 5:57 |
-| 13 | 영수증 인식 뒤 확인하고 저장하기 | 0:28 | 6:25 |
-| 14 | 추천 목록의 순서와 필터 | 0:30 | 6:55 |
-| 15 | 두부계란전 1인분과 2인분 비교 | 0:38 | 7:33 |
-| 16 | 추천 알고리즘의 계산 순서 | 0:40 | 8:13 |
-| 17 | 부족량을 장바구니로 연결하기 | 0:30 | 8:43 |
-| 18 | 개인 설정이 추천에 반영되는 방식 | 0:28 | 9:11 |
-| 19 | AI 레시피는 선택한 재료로 요청한다 | 0:32 | 9:43 |
-| 20 | AI 응답을 검증하고 이력에 저장하기 | 0:32 | 10:15 |
-| 21 | 요리 도우미의 기본 추천 모드 | 0:28 | 10:43 |
-| 22 | 개발 중 적용한 세 가지 해결 | 0:27 | 11:10 |
-| 23 | 검증 결과와 다음 개선 | 0:28 | 11:38 |
-| 24 | 냉장고 기록이 오늘의 메뉴가 된다 | 0:22 | 12:00 |
+| 장 | 제목 | 구간 | 배정 | 누적 |
+| --- | --- | --- | --- | --- |
+| 01 | 냉장고 문지기 | 시작 | 18초 | 0:18 |
+| 02 | 두부 한 모와 달걀 두 개 | 시작 | 27초 | 0:45 |
+| 03 | 로그인하면 내 냉장고가 열린다 | 앱 시작하기 | 18초 | 1:03 |
+| 04 | 기한 가까운 재료부터 확인 | 냉장고에서 확인하기 | 20초 | 1:23 |
+| 05 | 전체 12개 중 4개가 임박 | 냉장고에서 확인하기 | 20초 | 1:43 |
+| 06 | 달력에서 날짜를 눌러 본다 | 냉장고에서 확인하기 | 22초 | 2:05 |
+| 07 | 임박 알림을 읽고 정리한다 | 냉장고에서 확인하기 | 18초 | 2:23 |
+| 08 | 달걀만 찾아보기 | 내 냉장고 | 18초 | 2:41 |
+| 09 | 기한 지난 우유는 따로 본다 | 내 냉장고 | 20초 | 3:01 |
+| 10 | 달걀을 눌러 재고 정보 수정 | 내 냉장고 | 18초 | 3:19 |
+| 11 | 자주 쓰는 재료는 목록에서 선택 | 식재료 등록 | 20초 | 3:39 |
+| 12 | 장본 목록 두 줄을 붙여넣는다 | 식재료 등록 | 20초 | 3:59 |
+| 13 | 저장 전에 수량과 날짜를 확인 | 식재료 등록 | 22초 | 4:21 |
+| 14 | 두 품목을 한 번에 저장 | 식재료 등록 | 18초 | 4:39 |
+| 15 | 바코드로 상품 정보를 불러온다 | 식재료 등록 | 22초 | 5:01 |
+| 16 | 영수증 사진을 선택한다 | 식재료 등록 | 18초 | 5:19 |
+| 17 | 영수증에서 읽어 온 품목을 확인 | 식재료 등록 | 20초 | 5:39 |
+| 18 | 내 재고에 맞는 메뉴 고르기 | 오늘의 레시피 | 22초 | 6:01 |
+| 19 | 지금 만들 수 있는 메뉴만 보기 | 오늘의 레시피 | 18초 | 6:19 |
+| 20 | 두부계란전 1인분은 준비됐다 | 오늘의 레시피 | 23초 | 6:42 |
+| 21 | 2인분에는 달걀 한 개가 부족 | 오늘의 레시피 | 27초 | 7:09 |
+| 22 | 부족한 달걀을 장바구니에 담는다 | 장보기 | 20초 | 7:29 |
+| 23 | 장을 보고 구매한 품목을 체크 | 장보기 | 19초 | 7:48 |
+| 24 | 달걀 재고를 세 개로 수정 | 장보기 | 20초 | 8:08 |
+| 25 | 이제 두부계란전 2인분도 준비 | 장보기 | 26초 | 8:34 |
+| 26 | 나에게 맞는 요리 조건 저장 | 내 취향에 맞추기 | 20초 | 8:54 |
+| 27 | 설정에 맞는 메뉴로 줄어든 목록 | 내 취향에 맞추기 | 17초 | 9:11 |
+| 28 | 두부와 달걀로 새 요리를 요청 | AI 레시피 | 20초 | 9:31 |
+| 29 | 결과에서 보유와 부족을 확인 | AI 레시피 | 22초 | 9:53 |
+| 30 | 만든 레시피를 이력에서 다시 보기 | AI 레시피 | 16초 | 10:09 |
+| 31 | 임박 재료로 어떤 요리가 될까? | 요리 도우미 | 19초 | 10:28 |
+| 32 | 답변 아래에서 추천 메뉴 보기 | 요리 도우미 | 20초 | 10:48 |
+| 33 | 장 볼 때 휴대폰으로 확인 | 모바일 화면 | 18초 | 11:06 |
+| 34 | 시연에서 직접 확인한 결과 | 검증 | 20초 | 11:26 |
+| 35 | 실제 영수증과 AI 호출은 더 확인 | 검증 | 18초 | 11:44 |
+| 36 | 먼저 쓸 재료부터 오늘의 한 끼까지 | 마무리 | 16초 | 12:00 |
 
-## 4. 슬라이드별 구성과 화면 해설
+## 4. 슬라이드별 문구와 화면 해설
 
-### 01 냉장고 문지기
+### 01 · 냉장고 문지기
+- **핵심 메시지와 PPT 문구** 남은 재료로 오늘 메뉴 고르기 · Fridge Guardian
+- **화면에서 짚을 점** [배포 사이트에 로그인한 시연 화면](screenshots/usage/dashboard-overview.png)
+- **발표 시간과 근거** 18초 · docs/PRD.md §1, DashboardPage.jsx
 
-- **핵심 메시지** 보유 식재료로 오늘의 메뉴와 부족한 재료를 찾는 웹앱
-- **PPT 문구** 보유 식재료로 오늘의 메뉴와 부족한 재료를 찾는 웹앱
-- **기술과 화면 해설** [로컬 실행 대시보드](screenshots/local/dashboard-overview.png) 직접 준비한 시연 재고
-- **발표 포인트** 안녕하세요.
-- **시간** 20초
-- **근거** docs/PRD.md §1, frontend/src/App.jsx, DashboardPage.jsx, 로컬 실행 캡처
+### 02 · 두부 한 모와 달걀 두 개
+- **핵심 메시지와 PPT 문구** 오늘 무엇을 만들 수 있을까? · 냉장고에 있는 양을 기록한다. · 먼저 쓸 재료와 만들 메뉴를 확인한다. · 더 필요한 양만 장보기 목록에 담는다.
+- **화면에서 짚을 점** 화면의 질문이나 확인 수치를 짚고 다음 장면으로 연결합니다.
+- **발표 시간과 근거** 27초 · docs/PRD.md §1·3.5, 시연 재고
 
-### 02 장을 본 뒤에도 생기는 세 가지 문제
+### 03 · 로그인하면 내 냉장고가 열린다
+- **핵심 메시지와 PPT 문구** 로그인과 회원가입 · 가입한 계정으로 내 재료와 설정을 다시 열 수 있다.
+- **화면에서 짚을 점** [이메일과 비밀번호로 로그인](screenshots/deployed-login.png) / [닉네임·이메일·비밀번호 확인](screenshots/deployed-signup-mobile.png)
+- **발표 시간과 근거** 18초 · AuthPage.jsx, App.jsx, 배포 공개 화면
 
-- **핵심 메시지** 재고를 기록한 정보가 메뉴 선택과 장보기에도 쓰여야 했다
-- **PPT 문구** 무엇이 남았는지 기억하기 어렵다 이름·수량·보관 위치를 재고 목록에 기록 / 어떤 재료부터 쓸지 놓친다 유통기한을 계산해 임박 목록과 달력에 표시 / 남은 재료로 만들 요리를 다시 찾아야 한다 보유 재료를 비교해 메뉴와 부족량을 추천
-- **기술과 화면 해설** 발표 메시지와 처리 순서를 보여 주는 슬라이드
-- **발표 포인트** 장을 보고 며칠 지나면 우유가 얼마나 남았는지, 두부를 언제까지 써야 하는지 기억하기 어렵습니다.
-- **시간** 30초
-- **근거** docs/PRD.md §1·3, docs/발표자료.md §1
+### 04 · 기한 가까운 재료부터 확인
+- **핵심 메시지와 PPT 문구** 대파, 달걀, 두부가 먼저 보인다 · 대파는 오늘까지, 달걀은 하루, 두부는 이틀 남았다.
+- **화면에서 짚을 점** [대시보드에서 먼저 쓸 재료 확인](screenshots/usage/dashboard-nearest.png)
+- **발표 시간과 근거** 20초 · DashboardPage.jsx, DashboardService.java
 
-### 03 사용자가 앱에서 하는 일
+### 05 · 전체 12개 중 4개가 임박
+- **핵심 메시지와 PPT 문구** 오늘까지 1개는 임박 4개에 포함 · 임박은 오늘부터 3일 후까지다. · 기한이 지난 재료는 만료로 따로 표시한다.
+- **화면에서 짚을 점** [전체·오늘까지·임박·만료를 담은 요약 카드](screenshots/usage/dashboard-stats.png)
+- **발표 시간과 근거** 20초 · DashboardPage.jsx, IngredientResponse.java, ExpiryStatus.java
 
-- **핵심 메시지** 재고를 등록한 뒤 확인한 수량이 추천과 장바구니까지 이어진다
-- **PPT 문구** 등록 직접 입력, 장본 목록, 바코드, 영수증 / 확인 D-Day, 임박 필터, 캘린더 / 요리 1·2인분 추천, 직접 고른 재료로 AI 생성 / 장보기 부족량 확인과 구매 목록 체크
-- **기술과 화면 해설** [모바일 재고 요약](screenshots/local/mobile-dashboard.png) 390px 브라우저에서 같은 로컬 계정으로 확인
-- **발표 포인트** 사용 과정은 네 단계입니다.
-- **시간** 30초
-- **근거** frontend/src/App.jsx, DashboardPage.jsx, RecipesPage.jsx, ShoppingPage.jsx, 로컬 모바일 캡처
+### 06 · 달력에서 날짜를 눌러 본다
+- **핵심 메시지와 PPT 문구** 날짜별로 꺼낼 재료 확인 · 같은 달력에서 날짜를 바꾸면 오른쪽 품목이 바뀐다.
+- **화면에서 짚을 점** [오늘 날짜를 누르면 대파가 보인다](screenshots/usage/dashboard-calendar-today.png) / [다음 날을 누르면 달걀이 보인다](screenshots/usage/dashboard-calendar.png)
+- **발표 시간과 근거** 22초 · ExpiryCalendar.jsx, DashboardPage.jsx
 
-### 04 개발 기반과 기술 선택
+### 07 · 임박 알림을 읽고 정리한다
+- **핵심 메시지와 PPT 문구** 알림함에서 확인을 마칠 수 있다 · 이 화면은 임박 3건과 만료 1건의 로컬 시연이다.
+- **화면에서 짚을 점** [알림함에서 임박과 만료 확인](screenshots/local/notification-inbox.png) / [‘모두 읽음’을 누른 뒤 확인 버튼이 사라짐](screenshots/local/notification-read.png)
+- **발표 시간과 근거** 18초 · NotificationBell.jsx, ExpiryNotificationJobConfig.java, 로컬 알림 시연
 
-- **핵심 메시지** 기존 재고·추천 구현을 이어받고 등록 방식과 응용 기능을 확장했다
-- **PPT 문구** 화면 React 19와 Vite 8로 목록·달력·상세를 컴포넌트화 / 서버 Java 21과 Spring Boot로 인증·조회·업무 규칙 처리 / 데이터 MySQL, JPA, Flyway로 관계와 스키마 버전 관리 / 자동화 Spring Batch로 날짜별 알림, Playwright와 JUnit으로 검증
-- **기술과 화면 해설** 발표 메시지와 처리 순서를 보여 주는 슬라이드
-- **발표 포인트** 개발은 기존 Fridge Gatekeeper의 재고 관리와 추천 로직을 바탕으로 시작했습니다.
-- **시간** 30초
-- **근거** docs/DESIGN.md §1, frontend/package.json, backend/pom.xml, compose.yaml, .github/workflows/ci.yml
+### 08 · 달걀만 찾아보기
+- **핵심 메시지와 PPT 문구** 이름과 기한으로 찾기 · 재료가 많아지면 이름 검색과 상태 필터를 이용한다.
+- **화면에서 짚을 점** [‘임박’ 필터로 먼저 챙길 식재료 보기](screenshots/usage/inventory-filter.png) / [검색창에 ‘달걀’을 넣어 한 건으로 좁히기](screenshots/usage/inventory-search.png)
+- **발표 시간과 근거** 18초 · IngredientsPage.jsx, IngredientFilter.java
 
-### 05 추천 요청이 지나가는 경로
+### 09 · 기한 지난 우유는 따로 본다
+- **핵심 메시지와 PPT 문구** 만료 1건 · 지난 날짜는 목록에서 확인할 수 있다. · 기본 레시피의 보유량 계산에는 만료 재료가 빠진다.
+- **화면에서 짚을 점** [‘만료’ 필터에 표시된 우유](screenshots/usage/inventory-expired.png)
+- **발표 시간과 근거** 20초 · IngredientsPage.jsx, RecommendationService.java, ExpiryStatus.java
 
-- **핵심 메시지** 브라우저는 인분을 보내고 서버는 현재 사용자의 재고로 필요한 양을 계산한다
-- **PPT 문구** 브라우저 React 화면
-인분과 필터 선택 / Vercel 정적 화면 제공
-같은 주소로 API 요청 전달 / Spring Boot 토큰 확인·입력 검증
-레시피 추천 계산 / MySQL 계정·사용자별 재고
-공통 레시피
-- **기술과 화면 해설** 브라우저부터 백엔드·DB까지 요청 경로
-- **발표 포인트** 레시피 화면에서 2인분을 누르면 이 주소로 API 요청이 나갑니다.
-- **시간** 35초
-- **근거** frontend/vercel.json, frontend/src/services/api.js, RecipeController.java, RecommendationService.java, application.yml
+### 10 · 달걀을 눌러 재고 정보 수정
+- **핵심 메시지와 PPT 문구** 수량, 기한, 보관 위치 · 보유량이 바뀌면 이 화면에서 저장한다. · 사진과 메모도 수정할 수 있다.
+- **화면에서 짚을 점** [달걀 2개의 수정 화면](screenshots/usage/inventory-edit.png)
+- **발표 시간과 근거** 18초 · IngredientEditor.jsx, IngredientService.java
 
-### 06 계정 재고와 공통 레시피의 관계
+### 11 · 자주 쓰는 재료는 목록에서 선택
+- **핵심 메시지와 PPT 문구** 식재료 추가 · 목록에서 재료를 찾고 여러 품목을 모아 둔다.
+- **화면에서 짚을 점** [‘목록에서 고르기’로 등록할 품목 선택](screenshots/usage/batch-picker.png)
+- **발표 시간과 근거** 20초 · IngredientAdder.jsx, ingredientCatalog.js
 
-- **핵심 메시지** 사용자별 수량과 레시피 기본 수량을 따로 저장하고 조회할 때 비교한다
-- **PPT 문구** users → ingredients 사용자 1명에 재고 N개. 기한이 비어 있으면 NULL / recipes → recipe_ingredients 레시피 1종에 필요 재료 N개. 기본 인분의 수량·단위 저장 / 사용자에게 귀속되는 데이터 개인 설정, 제외 재료, AI 생성 이력, 장바구니와 알림
-- **기술과 화면 해설** 사용자 재고와 공통 레시피의 1:N 관계도
-- **발표 포인트** MySQL에서는 사용자마다 식재료 행을 여러 개 저장합니다.
-- **시간** 32초
-- **근거** database/README.md, V1__initial_schema.sql, V3__optional_ingredient_expiration.sql, V5·V7·V8 마이그레이션
+### 12 · 장본 목록 두 줄을 붙여넣는다
+- **핵심 메시지와 PPT 문구** 장본 목록 붙여넣기 · 브로콜리 250g · 바나나 2개
+- **화면에서 짚을 점** [브로콜리 250g과 바나나 2개를 붙여넣은 상태](screenshots/usage/batch-paste.png)
+- **발표 시간과 근거** 20초 · IngredientAdder.jsx, ingredientBatch.js
 
-### 07 로그인과 사용자별 재고
+### 13 · 저장 전에 수량과 날짜를 확인
+- **핵심 메시지와 PPT 문구** 담을 재료 2개 · 브로콜리는 250g, 바나나는 2개로 들어왔다. · 수량과 단위가 다르면 저장 전에 수정한다.
+- **화면에서 짚을 점** [재료별 수량·단위·기한을 검토](screenshots/usage/batch-review.png)
+- **발표 시간과 근거** 22초 · IngredientAdder.jsx, IngredientBatchService.java
 
-- **핵심 메시지** 로그인한 계정으로 재고 API의 조회 범위를 결정한다
-- **PPT 문구** 인증 BCrypt 비밀번호 확인 · JWT Access Token · HttpOnly Refresh 쿠키
-- **기술과 화면 해설** [데스크톱 로그인](screenshots/deployed-login.png) 이메일 로그인과 Google·Kakao 진입 / [모바일 회원가입](screenshots/deployed-signup-mobile.png) 닉네임, 이메일, 비밀번호 확인
-- **발표 포인트** 이 두 장은 배포 사이트에서 직접 캡처한 공개 로그인과 모바일 회원가입 화면입니다.
-- **시간** 25초
-- **근거** 배포 사이트 / 및 /signup 캡처, AuthService.java, SecurityConfiguration.java, RefreshCookies.java
+### 14 · 두 품목을 한 번에 저장
+- **핵심 메시지와 PPT 문구** 12개 → 14개 · 저장 완료 메시지와 전체 품목 수를 확인한다.
+- **화면에서 짚을 점** [저장 성공 메시지와 새로 불러온 재고 목록](screenshots/usage/batch-saved.png)
+- **발표 시간과 근거** 18초 · IngredientAdder.jsx, IngredientsPage.jsx, 배포 저장 확인
 
-### 08 대시보드와 유통기한 캘린더
+### 15 · 바코드로 상품 정보를 불러온다
+- **핵심 메시지와 PPT 문구** 상품명을 먼저 채운다 · 상품마다 실제 유통기한은 포장을 보고 입력한다.
+- **화면에서 짚을 점** [숫자를 입력하고 ‘조회’ 선택](screenshots/usage/barcode-entry.png) / [상품명 누텔라가 등록 폼에 표시](screenshots/usage/barcode-result.png)
+- **발표 시간과 근거** 22초 · BarcodeScanner.jsx, BarcodeService.java, 로컬 상품 조회 HTTP 200
 
-- **핵심 메시지** 임박 건수에서 대상 재료를 찾고 달력에서 날짜별로 좁혀 본다
-- **PPT 문구** 해설 요약 카드의 ‘오늘까지’는 임박 범위 안의 당일 집계
-- **기술과 화면 해설** [대시보드 요약](screenshots/local/dashboard-overview.png) 테스트 재고 12건, 임박 4건, 만료 1건 / [달력의 날짜 선택](screenshots/local/dashboard-calendar.png) 선택한 날짜에 유통기한이 도래하는 재료
-- **발표 포인트** 왼쪽 대시보드에서 전체 재고 열두 건과 임박 네 건, 만료 한 건이 보입니다.
-- **시간** 35초
-- **근거** DashboardService.java, IngredientResponse.java, DashboardPage.jsx, ExpiryCalendar.jsx, 로컬 API와 화면
+### 16 · 영수증 사진을 선택한다
+- **핵심 메시지와 PPT 문구** 영수증 사진으로 입력 시작 · 촬영하거나 파일을 고른 뒤 인식하기를 누른다.
+- **화면에서 짚을 점** [영수증 사진과 ‘식재료 인식하기’ 입력화면](screenshots/usage/receipt-upload.png)
+- **발표 시간과 근거** 18초 · ReceiptController.java, IngredientAdder.jsx
 
-### 09 유통기한 계산과 앱 내 알림
+### 17 · 영수증에서 읽어 온 품목을 확인
+- **핵심 메시지와 PPT 문구** 감자 3개, 당근 2개 · 품목·수량·기한을 수정하고 나서 저장한다. · 화면에 제안된 기한은 추정값이다.
+- **화면에서 짚을 점** [감자 3개와 당근 2개를 검토할 수 있는 상태](screenshots/usage/receipt-review.png)
+- **발표 시간과 근거** 20초 · ReceiptController.java, IngredientAdder.jsx, 모의 영수증 응답
 
-- **핵심 메시지** 화면의 날짜 계산과 자정 알림 적재를 다른 작업으로 처리한다
-- **PPT 문구** 조회 시 계산 유통기한 − 한국 시간의 오늘 / 기한 기준 오늘 이전은 만료, 오늘부터 3일 후까지는 임박 / 자정 배치 전날 만료 및 임박 대상을 알림함에 기록
-- **기술과 화면 해설** [배치 실행 후 알림](screenshots/local/notification-inbox.png) 임박 3건과 전날 만료 1건 / [읽음 처리 결과](screenshots/local/notification-read.png) 모두 읽음 버튼으로 읽지 않은 알림을 정리
-- **발표 포인트** 재료가 오늘부터 3일 뒤까지면 임박이고, 오늘 이전 날짜는 만료입니다.
-- **시간** 30초
-- **근거** ExpiryStatus.java, ExpiryNotificationJobConfig.java, NotificationBell.jsx, V8__ai_shopping_notifications.sql
+### 18 · 내 재고에 맞는 메뉴 고르기
+- **핵심 메시지와 PPT 문구** 카드에서 필요한 재료와 부족 재료 확인 · 일치율은 필요 재료 종류 중 보유한 비율이다. · 조리 시간과 난이도도 카드에서 확인한다.
+- **화면에서 짚을 점** [김치볶음밥·두부계란전·토마토 계란볶음 카드](screenshots/usage/recipe-rank-cards.png)
+- **발표 시간과 근거** 22초 · RecipesPage.jsx, RecipeCard.jsx, RecommendationService.java
 
-### 10 내 냉장고에서 재료를 찾고 수정하기
+### 19 · 지금 만들 수 있는 메뉴만 보기
+- **핵심 메시지와 PPT 문구** 재료가 모두 준비된 메뉴만 · 선택한 인분의 필요 수량을 모두 충족한 메뉴를 남긴다.
+- **화면에서 짚을 점** [‘재료가 모두 준비된 메뉴만’ 체크](screenshots/usage/recipes-ready.png)
+- **발표 시간과 근거** 18초 · RecipesPage.jsx, RecipeRecommendation.java
 
-- **핵심 메시지** 검색·상태 필터로 좁히고 수량과 유통기한을 바로 수정한다
-- **PPT 문구** 서버 처리 소유자 기준 조회 · 수정 버전이 다르면 409 응답
-- **기술과 화면 해설** [임박 조건으로 검색](screenshots/local/inventory-filter.png) 상태 칩으로 목록을 줄이고 D-Day 확인 / [재고 수정](screenshots/local/inventory-edit.png) 기한과 수량, 보관 위치, 사진·메모 편집
-- **발표 포인트** 재료 목록에서는 이름뿐 아니라 카테고리, 보관 위치, 기한 상태를 조합할 수 있습니다.
-- **시간** 30초
-- **근거** IngredientsPage.jsx, IngredientEditor.jsx, IngredientController.java, IngredientService.java, docs/api.md
+### 20 · 두부계란전 1인분은 준비됐다
+- **핵심 메시지와 PPT 문구** 필요 1.5개, 보유 2개 · 아래 표에서 재료별 필요·보유·부족을 비교한다. · 계란 행의 결과는 ‘준비 완료’다.
+- **화면에서 짚을 점** [1인분 선택 · 계란 필요 1.5개, 보유 2개](screenshots/usage/recipe-one-serving.png)
+- **발표 시간과 근거** 23초 · RecipeDetail.jsx, V7__recipe_spice_and_prd_samples.sql, 배포 추천 시연
 
-### 11 장본 목록을 한 번에 등록하기
+### 21 · 2인분에는 달걀 한 개가 부족
+- **핵심 메시지와 PPT 문구** 필요 3개, 보유 2개, 부족 1개 · 재료 종류는 모두 있어 일치율은 100%로 보인다.
+- **화면에서 짚을 점** [2인분 선택 · 계란 필요 3개, 보유 2개, 부족 1개](screenshots/usage/recipe-two-servings.png)
+- **발표 시간과 근거** 27초 · RecipeDetail.jsx, RecommendationService.java, 배포 API 비교
 
-- **핵심 메시지** 입력 목록을 품목 단위로 파싱하고 검토 화면을 거쳐 저장한다
-- **PPT 문구** 서버 처리 요청 UUID + 본문 해시로 동일 재시도에서 중복 등록 방지
-- **기술과 화면 해설** [목록에서 선택](screenshots/local/batch-picker.png) 카테고리나 검색으로 재료 고르기 / [장본 목록 붙여넣기](screenshots/local/batch-paste.png) 줄바꿈으로 품목과 수량 입력 / [수량과 기한 확인](screenshots/local/batch-review.png) 저장 전에 단위·보관 위치·기한 수정
-- **발표 포인트** 장보기 직후에 재료를 한 건씩 넣기는 번거롭습니다.
-- **시간** 35초
-- **근거** IngredientAdder.jsx, ingredientBatch.js, IngredientBatchService.java, docs/api.md, 로컬 배치 재시도 확인
+### 22 · 부족한 달걀을 장바구니에 담는다
+- **핵심 메시지와 PPT 문구** 계란 1개 필요 · 부족한 양을 앱 장바구니에 넣을 수 있다. · 품목별 쇼핑몰 검색 링크도 표시한다.
+- **화면에서 짚을 점** [계란 1개 필요 · ‘부족한 재료 장바구니에 담기’](screenshots/usage/recipe-shortage.png)
+- **발표 시간과 근거** 20초 · MissingIngredients.jsx, ShoppingService.java, 배포 장바구니 시연
 
-### 12 바코드는 상품 입력을 줄인다
+### 23 · 장을 보고 구매한 품목을 체크
+- **핵심 메시지와 PPT 문구** 계란을 샀다면 체크 · 다음에 장바구니를 열면 산 품목을 따로 확인할 수 있다.
+- **화면에서 짚을 점** [살 재료 목록의 계란 1개](screenshots/usage/shopping-list.png) / [구매 체크 뒤 ‘산 재료’에 표시](screenshots/usage/shopping-checked.png)
+- **발표 시간과 근거** 19초 · ShoppingPage.jsx, ShoppingService.java, 배포 구매 체크
 
-- **핵심 메시지** 바코드 조회 결과로 상품 이름과 사진을 먼저 확인한다
-- **PPT 문구** 조회 흐름 DB 캐시 · 식품안전나라 계열 API 설정 · Open Food Facts 보완
-- **기술과 화면 해설** [바코드 입력](screenshots/local/barcode-entry.png) 카메라 스캔 영역과 숫자 입력 대안 / [상품 조회 결과](screenshots/local/barcode-result.png) 조회한 상품 정보가 재료 등록 폼에 반영
-- **발표 포인트** 바코드는 품목명을 길게 입력해야 하는 가공식품에서 편리합니다.
-- **시간** 25초
-- **근거** BarcodeScanner.jsx, IngredientEditor.jsx, BarcodeService.java, OpenFoodFactsBarcodeClient.java, 로컬 바코드 조회
+### 24 · 달걀 재고를 세 개로 수정
+- **핵심 메시지와 PPT 문구** 2개 → 3개 · 내 냉장고에서 달걀을 열고 ‘+’를 누른다. · 하단의 ‘수정 저장’을 누른다.
+- **화면에서 짚을 점** [‘+’로 3개를 입력한 뒤 하단의 ‘수정 저장’을 누른다.](screenshots/usage/stock-adjust-three.png)
+- **발표 시간과 근거** 20초 · IngredientEditor.jsx, IngredientService.java, 배포 재고 갱신
 
-### 13 영수증 인식 뒤 확인하고 저장하기
+### 25 · 이제 두부계란전 2인분도 준비
+- **핵심 메시지와 PPT 문구** 필요 3개, 보유 3개 · 달걀 행에 ‘준비 완료’가 뜬다.
+- **화면에서 짚을 점** [갱신한 재고로 다시 연 2인분 상세](screenshots/usage/recipe-two-after-stock.png)
+- **발표 시간과 근거** 26초 · RecipeDetail.jsx, RecommendationService.java, 배포 API 갱신 확인
 
-- **핵심 메시지** 영수증 사진은 저장 전 검토할 여러 품목의 입력 초안을 만든다
-- **PPT 문구** 검증 파일 내용과 5MB 제한 검사 · 제안된 기한은 저장 전에 수정 가능
-- **기술과 화면 해설** [영수증 사진 선택](screenshots/fixture/receipt-upload.png) 시연용 예시 영수증을 업로드 / [추출 품목 검토](screenshots/fixture/receipt-review.png) 감자·당근의 재료 이름, 수량, 날짜 초안
-- **발표 포인트** 영수증 사진은 감자와 당근처럼 장본 여러 품목의 입력을 돕습니다.
-- **시간** 28초
-- **근거** ReceiptController.java, ImageValidator.java, OpenAiClient.java, IngredientAdder.jsx, 로컬 모의 응답
+### 26 · 나에게 맞는 요리 조건 저장
+- **핵심 메시지와 PPT 문구** 순한 맛만 · 알레르기와 비선호 재료도 적을 수 있다. · 입력한 조건은 저장 뒤 추천에 반영된다.
+- **화면에서 짚을 점** [순한 맛, 우유 알레르기, 오이 비선호를 저장](screenshots/usage/preferences-saved.png)
+- **발표 시간과 근거** 20초 · ProfilePage.jsx, PreferenceService.java
 
-### 14 추천 목록의 순서와 필터
+### 27 · 설정에 맞는 메뉴로 줄어든 목록
+- **핵심 메시지와 PPT 문구** 조건 적용 뒤 15개 메뉴 · 상품에 들어간 모든 성분은 원재료 표시로 확인한다.
+- **화면에서 짚을 점** [설정 저장 후 15개 메뉴가 남은 목록](screenshots/usage/preferences-filtered.png)
+- **발표 시간과 근거** 17초 · RecommendationService.java, 로컬 추천 설정 확인
 
-- **핵심 메시지** 추천 이유를 확인하고 바로 만들 수 있는 메뉴만 골라 본다
-- **PPT 문구** 정렬 기준 일치율 우선 · 동률이면 임박 재료 수, 부족 종류, 조리 시간
-- **기술과 화면 해설** [추천 카드의 상위 메뉴](screenshots/local/recipe-rank-cards.png) BEST MATCH와 일치율·임박 활용 이유 / [조리 가능 필터](screenshots/local/recipes-ready.png) 재료가 모두 준비된 메뉴만 표시
-- **발표 포인트** 추천 카드는 필요한 재료 가운데 얼마나 갖고 있는지와 무엇이 부족한지 보여 줍니다.
-- **시간** 30초
-- **근거** RecipesPage.jsx, RecipeCard.jsx, RecommendationService.java, RecipeRecommendation.java, 로컬 실행
+### 28 · 두부와 달걀로 새 요리를 요청
+- **핵심 메시지와 PPT 문구** 사용 재료 2개 선택 · 재료와 인분을 고르고 원하는 조건을 적을 수 있다.
+- **화면에서 짚을 점** [두부와 달걀 선택, 1인분과 간단한 반찬 요청](screenshots/usage/ai-ingredient-selection.png)
+- **발표 시간과 근거** 20초 · AiRecipePage.jsx, AiRecipeService.java
 
-### 15 두부계란전 1인분과 2인분 비교
+### 29 · 결과에서 보유와 부족을 확인
+- **핵심 메시지와 PPT 문구** 두부 달걀부침 · 두부·달걀은 선택한 재료다. · 선택한 목록에 없는 대파가 추가 재료로 나오고 부족으로 표시된다.
+- **화면에서 짚을 점** [두부·달걀 보유, 소금 기본 양념, 대파 부족](screenshots/usage/ai-recipe-result.png)
+- **발표 시간과 근거** 22초 · AiRecipePanel.jsx, AiRecipeService.java, 로컬 모의 응답
 
-- **핵심 메시지** 같은 재고라도 인분을 바꾸면 필요한 수량과 부족량이 달라진다
-- **PPT 문구** 확인한 결과 재료 종류는 4종 모두 보유해 일치율 100%, 2인분 조리에는 계란 1개 추가 필요
-- **기술과 화면 해설** [1인분](screenshots/local/recipe-one-serving.png) 달걀 1.5개 필요 · 보유 2개 · 준비 완료 / [2인분](screenshots/local/recipe-two-servings.png) 달걀 3개 필요 · 보유 2개 · 1개 부족
-- **발표 포인트** 같은 두부계란전이라도 인분을 바꾸면 준비할 양이 달라집니다.
-- **시간** 38초
-- **근거** RecipeDetail.jsx, RecommendationService.java, V7__recipe_spice_and_prd_samples.sql, 로컬 /api/recipes/17 응답
+### 30 · 만든 레시피를 이력에서 다시 보기
+- **핵심 메시지와 PPT 문구** 이전에 만든 레시피 · 별을 눌러 즐겨찾기에 표시할 수 있다.
+- **화면에서 짚을 점** [‘이전에 만든 레시피’의 즐겨찾기 표시](screenshots/usage/ai-recipe-history.png)
+- **발표 시간과 근거** 16초 · AiRecipePage.jsx, AiRecipePanel.jsx
 
-### 16 추천 알고리즘의 계산 순서
+### 31 · 임박 재료로 어떤 요리가 될까?
+- **핵심 메시지와 PPT 문구** 기본 추천으로 질문하기 · 임박 재료로 뭘 만들 수 있는지 문장으로 물어본다.
+- **화면에서 짚을 점** [‘기본 추천’을 고르고 임박 재료 질문 입력](screenshots/usage/chat-question.png)
+- **발표 시간과 근거** 19초 · ChatPage.jsx, ChatService.java
 
-- **핵심 메시지** 만료 제외와 단위 환산을 거쳐 일치율과 부족량을 따로 계산한다
-- **PPT 문구** 1  만료 재고 제외 기한 미등록 재고는 비교에 포함하되 임박으로 세지 않음 / 2  이름과 단위 통일 달걀→계란, kg↔g·L↔mL, 호환 수량 합산 / 3  필요량과 비교 일치율 = 보유 종류 ÷ 필요 종류 × 100 / 4  조리 조건 부족량 = max(필요량 − 보유량, 0)
-- **기술과 화면 해설** 편집 가능한 수량 표와 계산 과정
-- **발표 포인트** 코드에서는 먼저 기한이 지난 재고를 빼고, 달걀과 계란을 같은 이름으로 맞춥니다.
-- **시간** 40초
-- **근거** RecommendationService.java, RecipeRecommendation.java, IngredientNames.java, Quantities.java, RecommendationServiceTest.java
+### 32 · 답변 아래에서 추천 메뉴 보기
+- **핵심 메시지와 PPT 문구** 두부계란전 같은 후보로 이동 · 기본 추천 모드는 내 재고와 공통 레시피를 사용한다.
+- **화면에서 짚을 점** [재고를 확인해 준 기본 추천 답변](screenshots/usage/chat-local-answer.png) / [추천 레시피 카드에서 상세를 열 수 있다](screenshots/usage/chat-recipe-cards.png)
+- **발표 시간과 근거** 20초 · ChatPage.jsx, ChatService.java, 로컬 기본 추천 확인
 
-### 17 부족량을 장바구니로 연결하기
+### 33 · 장 볼 때 휴대폰으로 확인
+- **핵심 메시지와 PPT 문구** 휴대폰에서도 냉장고 재고 확인 · 시연 계정에 로그인해 휴대폰 크기로 확인한 대시보드.
+- **화면에서 짚을 점** [390px 모바일 화면에서 확인한 냉장고](screenshots/usage/mobile-dashboard.png)
+- **발표 시간과 근거** 18초 · DashboardPage.jsx, frontend/src/styles, 390px 배포 캡처
 
-- **핵심 메시지** 부족한 수량을 재계산해 장바구니에 담고 구매한 품목을 체크한다
-- **PPT 문구** 서버 처리 레시피 ID와 인분으로 부족량을 재계산 · 같은 미구매 재료는 중복 방지
-- **기술과 화면 해설** [부족한 재료](screenshots/local/recipe-shortage.png) 계란 1개와 상품 검색 링크 / [살 재료 목록](screenshots/local/shopping-list.png) 계란 1개를 앱 장바구니에 추가 / [구매 체크](screenshots/local/shopping-checked.png) 체크한 항목을 산 재료 목록에서 구분
-- **발표 포인트** 앞서 부족했던 계란 한 개는 레시피 상세에서 장바구니로 넘길 수 있습니다.
-- **시간** 30초
-- **근거** MissingIngredients.jsx, ShoppingPage.jsx, ShoppingService.java, ShoppingLinkBuilder.java, 로컬 쇼핑 흐름
+### 34 · 시연에서 직접 확인한 결과
+- **핵심 메시지와 PPT 문구** 등록부터 다시 추천받기까지 확인 · 장본 목록 두 품목 저장 · 바코드 조회 후 상품명 표시 · 계란 2개일 때 1개 부족, 3개로 수정한 뒤 준비 완료
+- **화면에서 짚을 점** 화면의 질문이나 확인 수치를 짚고 다음 장면으로 연결합니다.
+- **발표 시간과 근거** 20초 · 배포 시연의 가입·저장·인분별 재고 갱신, 로컬 상품 조회 결과
 
-### 18 개인 설정이 추천에 반영되는 방식
+### 35 · 실제 영수증과 AI 호출은 더 확인
+- **핵심 메시지와 PPT 문구** 배포에서 확인한 가입과 재고 관리 · 가입·로그인과 등록부터 장보기까지 배포에서 시연했다. · 영수증과 AI 결과는 로컬 모의 응답으로 확인했다. · 실제 영수증 인식 품질과 AI 결과를 더 확인해야 한다.
+- **화면에서 짚을 점** 화면의 질문이나 확인 수치를 짚고 다음 장면으로 연결합니다.
+- **발표 시간과 근거** 18초 · 배포 사이트 시연과 로컬 모의 응답 결과
 
-- **핵심 메시지** 알레르기·비선호 재료와 먹을 수 있는 매운맛을 추천에 반영한다
-- **PPT 문구** 판단 범위 재료 이름 기반 필터 · 원재료 성분 확인은 사용자에게 필요
-- **기술과 화면 해설** [내 설정 저장](screenshots/local/preferences-saved.png) 우유 알레르기, 오이 비선호, 순한 맛 / [필터 적용 후 목록](screenshots/local/preferences-filtered.png) 개인 설정을 반영한 추천 결과
-- **발표 포인트** 같은 재고를 갖고 있어도 사용자가 먹을 수 있는 재료는 다릅니다.
-- **시간** 28초
-- **근거** ProfilePage.jsx, PreferenceService.java, ExclusionMatcher.java, RecommendationService.java, 로컬 개인화 확인
-
-### 19 AI 레시피는 선택한 재료로 요청한다
-
-- **핵심 메시지** 무엇을 만들지 묻기 전에 AI에 보낼 재료와 인분을 사용자가 고른다
-- **PPT 문구** 사용자 입력 재료 1~12개 · 인분 선택
-추가 요청은 선택 입력 / 서버 확인 재료 소유권과 만료 여부 확인, 제외 재료 설정 반영 / 외부로 전달 재료 이름·수량·상태와 생성에 필요한 조건
-- **기술과 화면 해설** [재료 선택과 요청](screenshots/fixture/ai-ingredient-selection.png) 두부, 달걀, 1인분과 15분 이내 요청
-- **발표 포인트** AI 레시피는 공통 목록에서 고르는 기능과 사용 흐름이 다릅니다.
-- **시간** 32초
-- **근거** AiRecipePage.jsx, AiRecipeService.java, AiRecipePromptBuilder.java, docs/api.md
-
-### 20 AI 응답을 검증하고 이력에 저장하기
-
-- **핵심 메시지** 서버가 결과 형식과 제외 재료를 검사한 뒤 보유 상태를 다시 분류한다
-- **PPT 문구** 서버 검증 JSON Schema · 형식/제외 재료 검사 · 조건 위반 시 한 번 재요청
-- **기술과 화면 해설** [생성 결과](screenshots/fixture/ai-recipe-result.png) 두부·달걀은 보유, 소금은 기본 양념, 대파는 부족 / [생성 이력과 즐겨찾기](screenshots/fixture/ai-recipe-history.png) 검증한 결과를 사용자 계정에서 다시 열기
-- **발표 포인트** 이 화면은 모의 응답이 서버를 통과한 결과입니다.
-- **시간** 32초
-- **근거** AiRecipeGenerator.java, AiRecipeValidator.java, AiRecipeService.java, AiRecipePanel.jsx, 로컬 모의 응답
-
-### 21 요리 도우미의 기본 추천 모드
-
-- **핵심 메시지** 질문에서 ‘임박’ 조건을 확인하고 실제 재고에 맞는 레시피 카드를 붙인다
-- **PPT 문구** 동작 범위 기본 추천 모드는 AI 호출 없이 재고와 공통 레시피를 활용
-- **기술과 화면 해설** [질문과 답변](screenshots/local/chat-local-answer.png) 임박 재료로 무엇을 만들 수 있는지 질문 / [연결된 레시피](screenshots/local/chat-recipe-cards.png) 서버의 기본 추천 후보 중 답변에 맞는 카드
-- **발표 포인트** 요리 도우미에서는 ‘유통기한 임박 재료로 뭘 만들 수 있어?’라고 묻고 기본 추천 모드를 선택했습니다.
-- **시간** 28초
-- **근거** ChatPage.jsx, ChatService.java, ChatDtos.java, 로컬 기본 추천 질문
-
-### 22 개발 중 적용한 세 가지 해결
-
-- **핵심 메시지** 자정 갱신, 입력 재시도, 동시 인증 갱신의 부담을 줄였다
-- **PPT 문구** 날짜 갱신 부담 유통기한만 저장하고 조회 때 남은 날짜 계산 / 응답 유실 후 재시도 사용자·요청 ID·본문 해시로 등록 결과 재사용 / 여러 API의 동시 401 브라우저에서 하나의 갱신 요청을 공유
-- **기술과 화면 해설** 발표 메시지와 처리 순서를 보여 주는 슬라이드
-- **발표 포인트** 개발하면서 세 가지를 조정했습니다.
-- **시간** 27초
-- **근거** docs/PRD.md §3.3, docs/DESIGN.md §2·5, IngredientBatchService.java, frontend/src/services/api.js
-
-### 23 검증 결과와 다음 개선
-
-- **핵심 메시지** 로컬 주요 동작을 확인했고 실제 운영 환경의 검증을 다음 단계로 남겼다
-- **PPT 문구** 첨부본 직접 검사 프런트 단위 27건, 추천 단위 18건 통과 / 통합 환경 문제 원본 전체 129건 중 H2의 V10 구문으로 61건 초기화 오류 / 격리 사본 H2용 V10 구문 분리 후 핵심 백엔드 테스트 38건 통과 / 다음 개선 운영 MySQL 검증, 이미지 영속화와 누락 알림 복구
-- **기술과 화면 해설** 발표 메시지와 처리 순서를 보여 주는 슬라이드
-- **발표 포인트** 첨부본에서 프런트 테스트 스물일곱 건과 추천 단위 테스트 열여덟 건이 통과했습니다.
-- **시간** 28초
-- **근거** frontend/tests, RecommendationServiceTest.java, application-test.yml, V10__barcode_product_details.sql, 로컬 직접 검증, docs/DESIGN.md
-
-### 24 냉장고 기록이 오늘의 메뉴가 된다
-
-- **핵심 메시지** 먼저 쓸 재료를 확인하고, 만들 메뉴를 고르고, 부족한 양을 챙긴다
-- **PPT 문구** 등록한 재고 사용자별 수량과 유통기한 / 추천 결과 종류 일치율과 조리에 필요한 실제 수량 / 다음 장보기 부족한 재료를 앱에 기록
-- **기술과 화면 해설** 발표 메시지와 처리 순서를 보여 주는 슬라이드
-- **발표 포인트** 냉장고 문지기는 재고 관리에서 시작해 먼저 쓸 재료와 오늘의 메뉴, 다음에 사야 할 재료까지 연결합니다.
-- **시간** 22초
-- **근거** docs/PRD.md §1·3.5, frontend/src/App.jsx, https://fridge-guardian.vercel.app/
+### 36 · 먼저 쓸 재료부터 오늘의 한 끼까지
+- **핵심 메시지와 PPT 문구** 두부 한 모와 달걀 세 개로 2인분 준비 · 냉장고 기록으로 메뉴와 더 살 양을 함께 확인했습니다.
+- **화면에서 짚을 점** 화면의 질문이나 확인 수치를 짚고 다음 장면으로 연결합니다.
+- **발표 시간과 근거** 16초 · docs/PRD.md §1, 배포 시연 결과
 
 ## 5. 직접 캡처와 화면 출처
 
-### 배포 공개 화면
+- **공개 배포** 2026년 12월 3일 배포 주소에서 회원가입과 로그인을 확인했습니다. 별도 시연 계정으로 재고 12품목·임박 4품목을 확인하고 두 품목 추가 저장, 2인분 부족 확인, 구매 체크, 재고 수정 뒤 준비 완료까지 실행했습니다. 공개 로그인과 회원가입을 포함해 25장을 배포에서 직접 캡처했습니다.
+- **로컬 실행** 첨부 ZIP을 실행해 바코드 조회, 취향 설정, 기본 요리 도우미를 확인했습니다. 앞서 실행한 로컬 알림 배치의 임박 3건·만료 1건과 읽음 처리 화면을 포함해 로컬 캡처는 14장입니다.
+- **AI와 영수증** 실제 앱과 로컬 모의 응답 서버 사이의 흐름으로 화면을 확인했습니다. 운영에서 실제 OpenAI 호출 결과와 영수증 인식 품질은 추가 확인 대상입니다.
+- **시연 환경** 로컬 테스트를 위한 격리 사본에서 H2에 맞게 V10의 열 추가 구문을 나눴습니다. 원본 프로젝트 저장소는 수정하지 않았습니다.
 
-2026.12.02에 직접 촬영했습니다.
+캡처 39장 모두 PPT에 사용했습니다. PPT에서는 필요한 버튼과 수치를 읽을 수 있도록 일부 화면의 범위를 좁혔습니다. 링크에서 원본 캡처를 열 수 있습니다.
 
-![배포 사이트 데스크톱 로그인](screenshots/deployed-login.png)
-
-<img src="screenshots/deployed-signup-mobile.png" width="240" alt="배포 사이트의 모바일 회원가입 화면">
-
-### 2026.12.03 로컬 실행 화면과 모의 응답
-
-로컬 화면은 첨부 소스를 격리 사본으로 실행하면서 새로 확보했습니다. 영수증과 AI 생성 단계는 모의 응답을 사용했습니다.
-
-<details>
-<summary>알림함에서 임박과 만료 상태를 살핍니다.</summary>
-
-![알림함에서 임박과 만료 상태를 살핍니다.](screenshots/local/notification-inbox.png)
-
-</details>
-
-<details>
-<summary>2인분으로 바꾸면 계란 필요량이 3개가 되고 보유 2개에서 1개가 부족합니다.</summary>
-
-![2인분으로 바꾸면 계란 필요량이 3개가 되고 보유 2개에서 1개가 부족합니다.](screenshots/local/recipe-two-servings.png)
-
-</details>
-
-<details>
-<summary>모의 영수증 응답에서 감자와 당근이 수정 가능한 초안으로 표시됩니다.</summary>
-
-![모의 영수증 응답에서 감자와 당근이 수정 가능한 초안으로 표시됩니다.](screenshots/fixture/receipt-review.png)
-
-</details>
-
-<details>
-<summary>모의 응답을 서버가 처리한 뒤 보유·기본 양념·부족 상태를 표시합니다.</summary>
-
-![모의 응답을 서버가 처리한 뒤 보유·기본 양념·부족 상태를 표시합니다.](screenshots/fixture/ai-recipe-result.png)
-
-</details>
-
-| 슬라이드와 캡처 | 해설 |
-| --- | --- |
-| 01 [로컬 실행 대시보드](screenshots/local/dashboard-overview.png) | 직접 준비한 시연 재고 |
-| 03 [모바일 재고 요약](screenshots/local/mobile-dashboard.png) | 390px 브라우저에서 같은 로컬 계정으로 확인 |
-| 08 [대시보드 요약](screenshots/local/dashboard-overview.png) | 테스트 재고 12건, 임박 4건, 만료 1건 |
-| 08 [달력의 날짜 선택](screenshots/local/dashboard-calendar.png) | 선택한 날짜에 유통기한이 도래하는 재료 |
-| 09 [배치 실행 후 알림](screenshots/local/notification-inbox.png) | 임박 3건과 전날 만료 1건 |
-| 09 [읽음 처리 결과](screenshots/local/notification-read.png) | 모두 읽음 버튼으로 읽지 않은 알림을 정리 |
-| 10 [임박 조건으로 검색](screenshots/local/inventory-filter.png) | 상태 칩으로 목록을 줄이고 D-Day 확인 |
-| 10 [재고 수정](screenshots/local/inventory-edit.png) | 기한과 수량, 보관 위치, 사진·메모 편집 |
-| 11 [목록에서 선택](screenshots/local/batch-picker.png) | 카테고리나 검색으로 재료 고르기 |
-| 11 [장본 목록 붙여넣기](screenshots/local/batch-paste.png) | 줄바꿈으로 품목과 수량 입력 |
-| 11 [수량과 기한 확인](screenshots/local/batch-review.png) | 저장 전에 단위·보관 위치·기한 수정 |
-| 12 [바코드 입력](screenshots/local/barcode-entry.png) | 카메라 스캔 영역과 숫자 입력 대안 |
-| 12 [상품 조회 결과](screenshots/local/barcode-result.png) | 조회한 상품 정보가 재료 등록 폼에 반영 |
-| 13 [영수증 사진 선택](screenshots/fixture/receipt-upload.png) | 시연용 예시 영수증을 업로드 |
-| 13 [추출 품목 검토](screenshots/fixture/receipt-review.png) | 감자·당근의 재료 이름, 수량, 날짜 초안 |
-| 14 [추천 카드의 상위 메뉴](screenshots/local/recipe-rank-cards.png) | BEST MATCH와 일치율·임박 활용 이유 |
-| 14 [조리 가능 필터](screenshots/local/recipes-ready.png) | 재료가 모두 준비된 메뉴만 표시 |
-| 15 [1인분](screenshots/local/recipe-one-serving.png) | 달걀 1.5개 필요 · 보유 2개 · 준비 완료 |
-| 15 [2인분](screenshots/local/recipe-two-servings.png) | 달걀 3개 필요 · 보유 2개 · 1개 부족 |
-| 17 [부족한 재료](screenshots/local/recipe-shortage.png) | 계란 1개와 상품 검색 링크 |
-| 17 [살 재료 목록](screenshots/local/shopping-list.png) | 계란 1개를 앱 장바구니에 추가 |
-| 17 [구매 체크](screenshots/local/shopping-checked.png) | 체크한 항목을 산 재료 목록에서 구분 |
-| 18 [내 설정 저장](screenshots/local/preferences-saved.png) | 우유 알레르기, 오이 비선호, 순한 맛 |
-| 18 [필터 적용 후 목록](screenshots/local/preferences-filtered.png) | 개인 설정을 반영한 추천 결과 |
-| 19 [재료 선택과 요청](screenshots/fixture/ai-ingredient-selection.png) | 두부, 달걀, 1인분과 15분 이내 요청 |
-| 20 [생성 결과](screenshots/fixture/ai-recipe-result.png) | 두부·달걀은 보유, 소금은 기본 양념, 대파는 부족 |
-| 20 [생성 이력과 즐겨찾기](screenshots/fixture/ai-recipe-history.png) | 검증한 결과를 사용자 계정에서 다시 열기 |
-| 21 [질문과 답변](screenshots/local/chat-local-answer.png) | 임박 재료로 무엇을 만들 수 있는지 질문 |
-| 21 [연결된 레시피](screenshots/local/chat-recipe-cards.png) | 서버의 기본 추천 후보 중 답변에 맞는 카드 |
+| 장 | 캡처 | 출처 |
+| --- | --- | --- |
+| 01 | [배포 사이트에 로그인한 시연 화면](screenshots/usage/dashboard-overview.png) | 배포 사이트 · 12월 3일 |
+| 03 | [이메일과 비밀번호로 로그인](screenshots/deployed-login.png) | 배포 사이트 · 12월 3일 |
+| 03 | [닉네임·이메일·비밀번호 확인](screenshots/deployed-signup-mobile.png) | 배포 사이트 · 12월 3일 |
+| 04 | [대시보드에서 먼저 쓸 재료 확인](screenshots/usage/dashboard-nearest.png) | 배포 사이트 · 12월 3일 |
+| 05 | [전체·오늘까지·임박·만료를 담은 요약 카드](screenshots/usage/dashboard-stats.png) | 배포 사이트 · 12월 3일 |
+| 06 | [오늘 날짜를 누르면 대파가 보인다](screenshots/usage/dashboard-calendar-today.png) | 배포 사이트 · 12월 3일 |
+| 06 | [다음 날을 누르면 달걀이 보인다](screenshots/usage/dashboard-calendar.png) | 배포 사이트 · 12월 3일 |
+| 07 | [알림함에서 임박과 만료 확인](screenshots/local/notification-inbox.png) | 로컬 알림 배치 · 12월 3일 |
+| 07 | [‘모두 읽음’을 누른 뒤 확인 버튼이 사라짐](screenshots/local/notification-read.png) | 로컬 알림 배치 · 12월 3일 |
+| 08 | [‘임박’ 필터로 먼저 챙길 식재료 보기](screenshots/usage/inventory-filter.png) | 배포 사이트 · 12월 3일 |
+| 08 | [검색창에 ‘달걀’을 넣어 한 건으로 좁히기](screenshots/usage/inventory-search.png) | 배포 사이트 · 12월 3일 |
+| 09 | [‘만료’ 필터에 표시된 우유](screenshots/usage/inventory-expired.png) | 배포 사이트 · 12월 3일 |
+| 10 | [달걀 2개의 수정 화면](screenshots/usage/inventory-edit.png) | 배포 사이트 · 12월 3일 |
+| 11 | [‘목록에서 고르기’로 등록할 품목 선택](screenshots/usage/batch-picker.png) | 배포 사이트 · 12월 3일 |
+| 12 | [브로콜리 250g과 바나나 2개를 붙여넣은 상태](screenshots/usage/batch-paste.png) | 배포 사이트 · 12월 3일 |
+| 13 | [재료별 수량·단위·기한을 검토](screenshots/usage/batch-review.png) | 배포 사이트 · 12월 3일 |
+| 14 | [저장 성공 메시지와 새로 불러온 재고 목록](screenshots/usage/batch-saved.png) | 배포 사이트 · 12월 3일 |
+| 15 | [숫자를 입력하고 ‘조회’ 선택](screenshots/usage/barcode-entry.png) | 새 로컬 캡처 · 12월 3일 |
+| 15 | [상품명 누텔라가 등록 폼에 표시](screenshots/usage/barcode-result.png) | 새 로컬 캡처 · 12월 3일 |
+| 16 | [영수증 사진과 ‘식재료 인식하기’ 입력화면](screenshots/usage/receipt-upload.png) | 로컬 실행 · 모의 응답 포함 · 12월 3일 |
+| 17 | [감자 3개와 당근 2개를 검토할 수 있는 상태](screenshots/usage/receipt-review.png) | 로컬 실행 · 모의 응답 포함 · 12월 3일 |
+| 18 | [김치볶음밥·두부계란전·토마토 계란볶음 카드](screenshots/usage/recipe-rank-cards.png) | 배포 사이트 · 12월 3일 |
+| 19 | [‘재료가 모두 준비된 메뉴만’ 체크](screenshots/usage/recipes-ready.png) | 배포 사이트 · 12월 3일 |
+| 20 | [1인분 선택 · 계란 필요 1.5개, 보유 2개](screenshots/usage/recipe-one-serving.png) | 배포 사이트 · 12월 3일 |
+| 21 | [2인분 선택 · 계란 필요 3개, 보유 2개, 부족 1개](screenshots/usage/recipe-two-servings.png) | 배포 사이트 · 12월 3일 |
+| 22 | [계란 1개 필요 · ‘부족한 재료 장바구니에 담기’](screenshots/usage/recipe-shortage.png) | 배포 사이트 · 12월 3일 |
+| 23 | [살 재료 목록의 계란 1개](screenshots/usage/shopping-list.png) | 배포 사이트 · 12월 3일 |
+| 23 | [구매 체크 뒤 ‘산 재료’에 표시](screenshots/usage/shopping-checked.png) | 배포 사이트 · 12월 3일 |
+| 24 | [‘+’로 3개를 입력한 뒤 하단의 ‘수정 저장’을 누른다.](screenshots/usage/stock-adjust-three.png) | 배포 사이트 · 12월 3일 |
+| 25 | [갱신한 재고로 다시 연 2인분 상세](screenshots/usage/recipe-two-after-stock.png) | 배포 사이트 · 12월 3일 |
+| 26 | [순한 맛, 우유 알레르기, 오이 비선호를 저장](screenshots/usage/preferences-saved.png) | 새 로컬 캡처 · 12월 3일 |
+| 27 | [설정 저장 후 15개 메뉴가 남은 목록](screenshots/usage/preferences-filtered.png) | 새 로컬 캡처 · 12월 3일 |
+| 28 | [두부와 달걀 선택, 1인분과 간단한 반찬 요청](screenshots/usage/ai-ingredient-selection.png) | 로컬 실행 · 모의 응답 포함 · 12월 3일 |
+| 29 | [두부·달걀 보유, 소금 기본 양념, 대파 부족](screenshots/usage/ai-recipe-result.png) | 로컬 실행 · 모의 응답 포함 · 12월 3일 |
+| 30 | [‘이전에 만든 레시피’의 즐겨찾기 표시](screenshots/usage/ai-recipe-history.png) | 로컬 실행 · 모의 응답 포함 · 12월 3일 |
+| 31 | [‘기본 추천’을 고르고 임박 재료 질문 입력](screenshots/usage/chat-question.png) | 새 로컬 캡처 · 12월 3일 |
+| 32 | [재고를 확인해 준 기본 추천 답변](screenshots/usage/chat-local-answer.png) | 새 로컬 캡처 · 12월 3일 |
+| 32 | [추천 레시피 카드에서 상세를 열 수 있다](screenshots/usage/chat-recipe-cards.png) | 새 로컬 캡처 · 12월 3일 |
+| 33 | [390px 모바일 화면에서 확인한 냉장고](screenshots/usage/mobile-dashboard.png) | 배포 사이트 · 12월 3일 |
 
 ## 6. 12분 발표 원고
 
-### 01 냉장고 문지기 · 0:00–0:20
+뚜렷하게 짚어야 하는 화면 동작과 발표자 교대를 포함해 총 12:00을 배정했습니다. 같은 대본을 PowerPoint 발표자 노트에도 넣었습니다.
 
-안녕하세요. 냉장고 문지기는 냉장고의 재료와 유통기한을 기록하고, 지금 있는 재료로 어떤 요리를 할 수 있는지 보여 주는 웹앱입니다. 오른쪽은 첨부 소스로 직접 실행한 대시보드입니다. 먼저 이 서비스가 어떤 상황에서 필요한지부터 말씀드리겠습니다.
+### 01 · 냉장고 문지기  (0:00–0:18)
 
-### 02 장을 본 뒤에도 생기는 세 가지 문제 · 0:20–0:50
+안녕하세요. 냉장고 문지기를 소개하겠습니다. 냉장고에 두부와 달걀이 남았을 때, 무엇을 먼저 써야 하고 몇 인분을 만들 수 있는지 실제 화면을 따라가 보겠습니다.
 
-장을 보고 며칠 지나면 우유가 얼마나 남았는지, 두부를 언제까지 써야 하는지 기억하기 어렵습니다. 재료를 꺼내 보고도 요리를 다시 검색해야 할 때가 많습니다. 저희는 이 세 가지 판단을 한 서비스에서 이어서 할 수 있도록 설계했습니다. 1인 가구와 요리 초보자가 주요 대상이고, 폐기와 중복 구매를 줄이는 것이 목표입니다.
+### 02 · 두부 한 모와 달걀 두 개  (0:18–0:45)
 
-### 03 사용자가 앱에서 하는 일 · 0:50–1:20
+예시 재고는 두부 한 모와 달걀 두 개입니다. 재료만 보고 메뉴를 떠올릴 수는 있어도, 두 사람 몫이 되는지는 수량을 확인해야 합니다. 저희 앱은 냉장고 기록을 그 판단과 다음 장보기에 쓰도록 만들었습니다.
 
-사용 과정은 네 단계입니다. 먼저 구매한 재료를 등록하고 대시보드에서 임박한 항목을 확인합니다. 그다음 1인분이나 2인분을 선택하면 추천 메뉴마다 필요한 수량과 가진 수량을 볼 수 있습니다. 살 재료만 장바구니에 담을 수도 있습니다. 오른쪽은 재료를 추가한 뒤 같은 시연 계정을 390픽셀 모바일 화면으로 연 모습입니다.
+### 03 · 로그인하면 내 냉장고가 열린다  (0:45–1:03)
 
-### 04 개발 기반과 기술 선택 · 1:20–1:50
+첫 화면에서 이메일로 가입하고 로그인합니다. 이용자는 자기 계정에 저장해 둔 재료와 설정을 이어서 볼 수 있습니다. 두 캡처는 배포 사이트의 공개 화면입니다.
 
-개발은 기존 Fridge Gatekeeper의 재고 관리와 추천 로직을 바탕으로 시작했습니다. 별도 캡스톤 기획에서 샘플 레시피와 사진 등록 규칙을 가져왔습니다. 화면은 React로 컴포넌트를 재사용했고, Spring Boot에서 인증과 재고 규칙을 처리했습니다. MySQL은 재고와 레시피의 관계를 저장하고, Flyway는 팀원들이 같은 스키마에서 실행을 시작하도록 돕습니다.
+### 04 · 기한 가까운 재료부터 확인  (1:03–1:23)
 
-### 05 추천 요청이 지나가는 경로 · 1:50–2:25
+로그인하면 홈에서 유통기한이 가까운 재료부터 볼 수 있습니다. 화면은 대파가 오늘까지, 달걀이 하루 남음, 두부가 이틀 남음인 예입니다. 오늘 저녁에 꺼낼 재료를 목록에서 바로 고를 수 있습니다.
 
-레시피 화면에서 2인분을 누르면 이 주소로 API 요청이 나갑니다. 브라우저에서는 화면과 같은 출처에 요청하고, 첨부 설정의 Vercel은 API 경로를 Render 주소로 연결합니다. Spring Boot는 토큰으로 사용자를 구분한 뒤 JPA로 그 계정의 재고와 공통 레시피를 조회합니다. 계산된 일치율, 보유량, 부족량은 JSON으로 돌아옵니다. OpenAI나 상품 데이터는 서버에서 접근하도록 했습니다.
+### 05 · 전체 12개 중 4개가 임박  (1:23–1:43)
 
-### 06 계정 재고와 공통 레시피의 관계 · 2:25–2:57
+요약 카드의 전체는 열두 개, 임박은 네 개, 만료는 한 개입니다. 오늘까지인 한 개는 따로 강조되지만 임박 네 개에도 포함됩니다. 카드에서 관리해야 할 재료가 얼마나 되는지 먼저 봅니다.
 
-MySQL에서는 사용자마다 식재료 행을 여러 개 저장합니다. 각 행에는 수량과 단위, 구매일과 유통기한이 있습니다. 레시피에는 여러 사용자가 공유할 기본 인분과 조리법을 두고, 필요한 재료는 별도 테이블에 저장합니다. 두 목록은 각 재고 ID가 아니라 정규화된 재료 이름과 단위로 비교합니다. 기한 미등록은 데이터베이스에서도 날짜가 없는 상태로 남겨 둡니다.
+### 06 · 달력에서 날짜를 눌러 본다  (1:43–2:05)
 
-### 07 로그인과 사용자별 재고 · 2:57–3:22
+달력은 목록을 날짜별로 보는 화면입니다. 오늘 날짜에는 대파, 다음 날에는 달걀이 나옵니다. 날짜를 바꾸면 그날 유통기한이 도래하는 품목과 남은 기간이 오른쪽에 바뀌어 표시됩니다.
 
-이 두 장은 배포 사이트에서 직접 캡처한 공개 로그인과 모바일 회원가입 화면입니다. 이메일 가입 뒤 로그인하면 서버가 토큰을 발급합니다. 이후 재고 API는 이 토큰의 사용자 ID로 접근 범위를 제한합니다. 소셜 로그인 버튼은 배포 공개 화면에서 확인했습니다.
+### 07 · 임박 알림을 읽고 정리한다  (2:05–2:23)
 
-### 08 대시보드와 유통기한 캘린더 · 3:22–3:57
+종 모양 버튼을 누르면 임박하거나 지난 재료의 알림을 봅니다. 이 예에서는 임박 세 건과 만료 한 건이 있습니다. 모두 읽음을 누르면 각 줄에 있던 확인 버튼이 사라집니다.
 
-왼쪽 대시보드에서 전체 재고 열두 건과 임박 네 건, 만료 한 건이 보입니다. 오늘까지인 재료는 당일을 강조하는 별도 카드에도 표시돼 임박 건수와 겹칠 수 있습니다. 오른쪽 달력에서 날짜를 누르면 그날 기한이 돌아오는 품목을 확인합니다. 남은 날짜는 등록된 날짜와 한국 시간의 오늘을 비교해 서버에서 응답으로 계산합니다.
+### 08 · 달걀만 찾아보기  (2:23–2:41)
 
-### 09 유통기한 계산과 앱 내 알림 · 3:57–4:27
+내 냉장고에서는 이름을 검색하거나 기한 상태로 좁혀 봅니다. 왼쪽은 임박 필터를 고른 모습입니다. 오른쪽에서 달걀을 검색하면 찾던 품목 한 건이 남습니다.
 
-재료가 오늘부터 3일 뒤까지면 임박이고, 오늘 이전 날짜는 만료입니다. 화면의 D-Day는 조회 시 계산하고, 기본 설정에서 자정에 도는 배치는 임박 재료와 전날 만료된 재료를 알림함에 저장합니다. 시연용 실행 시각으로 확인했을 때 임박 세 건과 만료 한 건이 들어왔고, 모두 읽음도 확인했습니다.
+### 09 · 기한 지난 우유는 따로 본다  (2:41–3:01)
 
-### 10 내 냉장고에서 재료를 찾고 수정하기 · 4:27–4:57
+이번 예에서 유통기한이 지난 재료는 우유 한 건입니다. 만료 탭에서 확인할 수 있고, 앱은 이 우유를 추천 메뉴의 보유 재료로 세지 않습니다. 날짜를 입력하지 않은 재료는 기한 미등록으로 따로 보입니다.
 
-재료 목록에서는 이름뿐 아니라 카테고리, 보관 위치, 기한 상태를 조합할 수 있습니다. 왼쪽의 임박 필터로 전체 재고 중 먼저 확인할 항목만 남겼고, 오른쪽은 달걀을 수정하는 화면입니다. 서버는 해당 재고를 소유한 계정과 기존 버전을 확인합니다. 오래 열린 화면에서 저장 요청을 보내면 충돌을 알려 다음 변경을 덮어쓰는 상황을 줄입니다.
+### 10 · 달걀을 눌러 재고 정보 수정  (3:01–3:19)
 
-### 11 장본 목록을 한 번에 등록하기 · 4:57–5:32
+달걀 옆 수정 버튼을 눌렀습니다. 지금 수량과 유통기한을 확인할 수 있고 보관 위치나 메모도 고칠 수 있습니다. 이 화면은 장을 본 뒤 수량을 더할 때 다시 사용하겠습니다.
 
-장보기 직후에 재료를 한 건씩 넣기는 번거롭습니다. 그래서 목록에서 재료를 고르거나, 가운데처럼 브로콜리 이백오십 그램과 바나나 두 개를 줄바꿈해 붙여넣을 수 있게 했습니다. 마지막 화면에서 수량과 기한을 확인한 뒤 묶어서 저장합니다. 같은 요청 ID와 내용이 다시 들어오면 서버는 앞서 저장한 결과를 돌려줍니다. 로컬에서 두 요청이 같은 재고 ID를 반환하는 것도 확인했습니다.
+### 11 · 자주 쓰는 재료는 목록에서 선택  (3:19–3:39)
 
-### 12 바코드는 상품 입력을 줄인다 · 5:32–5:57
+장을 보고 나면 식재료 추가를 누릅니다. 목록에서 익숙한 재료를 찾아 선택할 수 있습니다. 여러 품목을 골라 두고 다음 화면에서 수량을 확인하는 방식입니다.
 
-바코드는 품목명을 길게 입력해야 하는 가공식품에서 편리합니다. 카메라로 읽거나 숫자를 입력할 수 있고, 이번에는 숫자를 넣어 실제 조회 결과를 확인했습니다. 서버는 캐시를 먼저 찾아보고 외부 상품 데이터로 이름과 사진을 보완합니다. 사용자는 제품을 확인하고 기한을 입력합니다.
+### 12 · 장본 목록 두 줄을 붙여넣는다  (3:39–3:59)
 
-### 13 영수증 인식 뒤 확인하고 저장하기 · 5:57–6:25
+장본 목록을 메모해 두었다면 붙여넣기 탭을 쓸 수 있습니다. 이곳에 브로콜리 이백오십 그램과 바나나 두 개를 두 줄로 넣었습니다. 선택 목록에 담기를 누르면 재료 이름과 수량을 읽어 초안을 만듭니다.
 
-영수증 사진은 감자와 당근처럼 장본 여러 품목의 입력을 돕습니다. 서버가 사진 형식과 크기를 확인하고 품목 목록을 돌려주면, 오른쪽에서 수량과 기한을 수정할 수 있습니다. 이번 시연은 로컬 모의 응답으로 검토 흐름을 확인했습니다. 화면에 제안된 날짜는 추정이므로 제품 표시와 대조해서 저장합니다.
+### 13 · 저장 전에 수량과 날짜를 확인  (3:59–4:21)
 
-### 14 추천 목록의 순서와 필터 · 6:25–6:55
+오른쪽의 담을 재료에 두 품목이 나왔습니다. 브로콜리는 그램, 바나나는 개수로 따로 표시됩니다. 한 줄씩 보관 위치와 유통기한을 확인하고, 기한을 모르면 비워 둔 채 저장할 수 있습니다.
 
-추천 카드는 필요한 재료 가운데 얼마나 갖고 있는지와 무엇이 부족한지 보여 줍니다. 먼저 일치율이 높은 메뉴가 나오고, 점수가 같을 때 임박 재료를 더 많이 쓰는 쪽이 앞섭니다. 오른쪽의 ‘재료가 모두 준비된 메뉴만’을 누르면 필요 수량까지 충족한 메뉴만 남습니다. 기본 추천은 등록한 재고와 DB 레시피로 계산합니다.
+### 14 · 두 품목을 한 번에 저장  (4:21–4:39)
 
-### 15 두부계란전 1인분과 2인분 비교 · 6:55–7:33
+저장을 누르면 두 품목을 추가했다는 메시지와 함께 전체가 열네 개로 바뀝니다. 방금 등록한 재료도 내 냉장고에서 이름으로 찾아 고칠 수 있습니다.
 
-같은 두부계란전이라도 인분을 바꾸면 준비할 양이 달라집니다. 현재 재고에는 달걀이 두 개 있습니다. 왼쪽 1인분에서는 한 개 반이 필요해 준비 완료지만, 오른쪽 2인분에서는 세 개가 필요해 한 개가 부족합니다. 두 화면 모두 두부와 달걀, 소금, 식용유 네 종류를 갖고 있으므로 일치율은 백 퍼센트입니다. 이 차이를 별도로 보여 준 것이 추천 기능의 중요한 부분입니다.
+### 15 · 바코드로 상품 정보를 불러온다  (4:39–5:01)
 
-### 16 추천 알고리즘의 계산 순서 · 7:33–8:13
+가공식품은 바코드로 상품 정보를 불러올 수 있습니다. 시연에서는 바코드 번호를 넣고 조회를 눌렀습니다. 상품명이 입력된 것을 확인한 뒤 수량과 제품 포장에 표시된 유통기한을 확인해서 등록합니다.
 
-코드에서는 먼저 기한이 지난 재고를 빼고, 달걀과 계란을 같은 이름으로 맞춥니다. 킬로그램과 그램처럼 환산 가능한 단위라면 같은 재료의 수량을 더합니다. 그다음 기본 인분에서 필요한 양과 사용자가 선택한 인분을 비교합니다. 종류 일치율은 가지고 있는 재료의 수를 세고, 부족량은 각각 필요한 양에서 가진 양을 뺍니다. 이 과정 덕분에 일치율과 지금 조리할 수 있는지를 각각 설명할 수 있습니다.
+### 16 · 영수증 사진을 선택한다  (5:01–5:19)
 
-### 17 부족량을 장바구니로 연결하기 · 8:13–8:43
+영수증으로 여러 재료를 넣을 수도 있습니다. 사진을 고르면 먼저 미리보기가 나옵니다. 확인한 후 인식하기를 누릅니다. 이번 화면에는 감자와 당근을 적은 시연 영수증을 사용했습니다.
 
-앞서 부족했던 계란 한 개는 레시피 상세에서 장바구니로 넘길 수 있습니다. 요청을 받으면 서버가 그 시점의 재고와 인분으로 부족량을 다시 계산해 추가합니다. 가운데가 살 재료 목록이고, 오른쪽은 체크하고 나서 산 재료로 이동한 상태입니다. 필요하면 쿠팡이나 마켓컬리에서 품목명으로 검색하는 링크를 열 수 있습니다.
+### 17 · 영수증에서 읽어 온 품목을 확인  (5:19–5:39)
 
-### 18 개인 설정이 추천에 반영되는 방식 · 8:43–9:11
+이제 감자 세 개, 당근 두 개가 검토 화면에 나타납니다. 사용자는 품목명과 수량을 고칠 수 있습니다. 제안된 기한은 제품 표시와 대조합니다. 이 결과는 로컬 모의 응답을 사용해 저장 전 검토를 보여 준 화면입니다.
 
-같은 재고를 갖고 있어도 사용자가 먹을 수 있는 재료는 다릅니다. 왼쪽에서 우유와 오이를 제외 재료로 넣고 순한 맛을 선택했습니다. 서버는 프로필을 읽어 해당 재료나 허용 한도를 넘는 메뉴를 추천 목록에서 거릅니다. 필터는 재료 이름을 기준으로 적용하므로 알레르기가 있는 사용자는 상품의 원재료 표시도 함께 확인해야 합니다.
+### 18 · 내 재고에 맞는 메뉴 고르기  (5:39–6:01)
 
-### 19 AI 레시피는 선택한 재료로 요청한다 · 9:11–9:43
+오늘의 레시피에는 내 재고를 활용할 수 있는 메뉴가 나옵니다. 카드에서 일치율과 필요한 재료를 볼 수 있고, 부족한 재료가 있으면 따로 표시됩니다. 이 예에서는 김치볶음밥이나 두부계란전을 먼저 살펴볼 수 있습니다.
 
-AI 레시피는 공통 목록에서 고르는 기능과 사용 흐름이 다릅니다. 화면에서 두부와 달걀을 선택하고, 1인분에 15분 안에 만들 수 있는 반찬으로 요청했습니다. 서버는 재료가 내 계정에 속하는지, 유통기한이 지났는지와 개인 설정을 먼저 확인합니다. 이 과정을 거친 선택 재료와 요리 조건이 생성 요청의 입력이 됩니다.
+### 19 · 지금 만들 수 있는 메뉴만 보기  (6:01–6:19)
 
-### 20 AI 응답을 검증하고 이력에 저장하기 · 9:43–10:15
+장을 보러 갈 시간이 없다면 재료가 모두 준비된 메뉴만 체크합니다. 화면에 남는 메뉴는 선택한 인분 기준으로 필요한 양이 전부 있는 메뉴입니다.
 
-이 화면은 모의 응답이 서버를 통과한 결과입니다. 서버는 응답이 정해진 JSON 형식인지, 제외한 재료가 들어갔는지 검사합니다. 이어 선택 목록에 있던 두부와 달걀은 보유, 소금은 기본 양념, 별도로 제시된 대파는 부족으로 계산합니다. 검증을 통과한 결과는 생성 이력에 저장되고, 즐겨찾기로 표시해 다시 열 수 있습니다.
+### 20 · 두부계란전 1인분은 준비됐다  (6:19–6:42)
 
-### 21 요리 도우미의 기본 추천 모드 · 10:15–10:43
+두부계란전 상세를 열고 한 사람 몫을 선택했습니다. 계란 행을 보시면 한 개 반이 필요하고 두 개가 있습니다. 두부와 소금, 식용유도 필요한 만큼 있어 1인분을 만들 수 있습니다.
 
-요리 도우미에서는 ‘유통기한 임박 재료로 뭘 만들 수 있어?’라고 묻고 기본 추천 모드를 선택했습니다. 앱은 재고를 살펴 임박 재료를 활용할 수 있는 메뉴를 답변과 카드로 보여 줍니다. 이 모드에는 외부 AI 호출이 없으며, 사용자는 카드에서 해당 메뉴의 필요량을 더 자세히 볼 수 있습니다.
+### 21 · 2인분에는 달걀 한 개가 부족  (6:42–7:09)
 
-### 22 개발 중 적용한 세 가지 해결 · 10:43–11:10
+같은 재고에서 2인분을 누르면 계란 세 개가 필요합니다. 두 개를 가지고 있으니 한 개가 부족합니다. 네 종류 모두 냉장고에 있다는 점은 그대로라 일치율은 백 퍼센트입니다. 조리 전에는 이 부족 칸을 보고 판단합니다. 이 한 개가 다음 장보기 목록에 들어갑니다.
 
-개발하면서 세 가지를 조정했습니다. 자정마다 재고 전체를 쓰는 대신 화면 요청 때 날짜를 계산했습니다. 등록 응답을 받지 못해 다시 눌러도 같은 요청이면 기존 결과가 돌아옵니다. 로그인 토큰의 만료는 여러 API에서 동시에 나타날 수 있으므로, 프런트에서 하나의 갱신 요청을 기다리고 각 작업을 다시 시도합니다.
+### 22 · 부족한 달걀을 장바구니에 담는다  (7:09–7:29)
 
-### 23 검증 결과와 다음 개선 · 11:10–11:38
+레시피 상세 아래에 계란 한 개가 더 필요하다고 표시됩니다. 부족한 재료 장바구니에 담기를 누르면 계란 한 개가 앱의 살 재료 목록으로 넘어갑니다.
 
-첨부본에서 프런트 테스트 스물일곱 건과 추천 단위 테스트 열여덟 건이 통과했습니다. 원본 전체 테스트에서는 H2가 V10 구문을 처리하지 못했습니다. 시연용 사본에서 이 구문만 나누자 핵심 백엔드 테스트 서른여덟 건이 통과했습니다. 다음에는 운영과 동일한 MySQL에서 통합 테스트를 검증하고 사진 저장과 알림 복구를 보완하겠습니다.
+### 23 · 장을 보고 구매한 품목을 체크  (7:29–7:48)
 
-### 24 냉장고 기록이 오늘의 메뉴가 된다 · 11:38–12:00
+장을 보러 가서는 장바구니를 엽니다. 계란을 산 뒤 체크하면 산 재료 쪽으로 옮겨집니다. 이 화면에서 다음에 살 것과 이미 산 것을 구분할 수 있습니다.
 
-냉장고 문지기는 재고 관리에서 시작해 먼저 쓸 재료와 오늘의 메뉴, 다음에 사야 할 재료까지 연결합니다. 같은 재료를 가지고 있어도 인분에 따라 필요한 양이 다르다는 점을 화면으로 확인할 수 있습니다. 발표를 마치겠습니다. 감사합니다.
+### 24 · 달걀 재고를 세 개로 수정  (7:48–8:08)
 
-## 7. 팀원별 역할 분배
+구매 체크를 끝냈으니 이제 내 냉장고를 엽니다. 달걀 옆 수정 버튼을 누르고, 플러스로 두 개에서 세 개로 바꿉니다. 아래의 수정 저장까지 누르면 새 재고가 반영됩니다.
 
-팀원 인원·이름과 실제 개발 분담은 확인이 필요합니다. 발표 역할은 인원에 맞춰 아래처럼 나눌 수 있습니다.
+### 25 · 이제 두부계란전 2인분도 준비  (8:08–8:34)
 
-| 인원 | 발표 범위와 시간 |
-| --- | --- |
-| 2명 | A  01–12  소개·구조·식재료 등록 (5:57)<br>B  13–24  영수증·추천·AI·검증과 마무리 (6:03) |
-| 3명 | A  01–08  소개·구조·대시보드 (3:57)<br>B  09–16  기한·입력·추천 구현 (4:16)<br>C  17–24  장바구니·설정·AI·검증 (3:47) |
-| 4명 | A  01–06  소개·기술·구조·DB (2:57)<br>B  07–12  인증·대시보드·기한·등록 (3:00)<br>C  13–18  영수증·추천·장바구니·설정 (3:14)<br>D  19–24  AI·문제 해결·검증·마무리 (2:49) |
-| 5명 | A  01–05  문제 정의·흐름·기술·구조 (2:25)<br>B  06–10  DB·인증·기한·재고 (2:32)<br>C  11–15  등록·바코드·영수증·추천 (2:36)<br>D  16–20  알고리즘·장바구니·개인화·AI (2:42)<br>E  21–24  대화형 추천·검증·마무리 (1:45) |
+다시 두부계란전 2인분을 열었습니다. 이번에는 필요한 계란 세 개를 모두 보유해 준비 완료가 나옵니다. 방금 저장한 재고가 다음 추천에 어떻게 반영되는지 이 화면에서 확인할 수 있습니다. 이제 추가로 살 재료 없이 이 메뉴를 만들 수 있습니다.
+
+### 26 · 나에게 맞는 요리 조건 저장  (8:34–8:54)
+
+내 설정에서는 먹을 수 있는 매운맛을 정하고 피할 재료를 입력합니다. 시연에서는 순한 맛만을 골랐고 우유와 오이를 각각 제외 조건에 넣었습니다.
+
+### 27 · 설정에 맞는 메뉴로 줄어든 목록  (8:54–9:11)
+
+조건을 저장하고 추천을 다시 열면 이 계정에서는 열다섯 개 메뉴가 남습니다. 재료 이름으로 거르는 기능이므로 알레르기가 있다면 포장지의 원재료도 확인해야 합니다.
+
+### 28 · 두부와 달걀로 새 요리를 요청  (9:11–9:31)
+
+AI 레시피에서는 앱에 넣어 둔 두부와 달걀을 골랐습니다. 1인분을 선택하고 15분 안에 할 수 있는 반찬으로 요청했습니다. 내가 쓸 재료를 먼저 지정하는 화면입니다.
+
+### 29 · 결과에서 보유와 부족을 확인  (9:31–9:53)
+
+시연 결과로 두부 달걀부침이 나왔습니다. 두부와 달걀은 보유, 소금은 기본 양념, 대파는 부족으로 표시됩니다. 결과 화면에서 재료와 만드는 순서를 같이 확인할 수 있습니다.
+
+### 30 · 만든 레시피를 이력에서 다시 보기  (9:53–10:09)
+
+마음에 드는 요리는 생성 이력에서 다시 열 수 있습니다. 이 화면에서 별표가 붙은 두부 달걀부침이 앞에서 만든 레시피입니다.
+
+### 31 · 임박 재료로 어떤 요리가 될까?  (10:09–10:28)
+
+메뉴를 몰라서 검색하기 어렵다면 요리 도우미에 질문할 수 있습니다. 이 시연에서는 기본 추천을 고르고 임박 재료로 무엇을 만들 수 있는지 물었습니다.
+
+### 32 · 답변 아래에서 추천 메뉴 보기  (10:28–10:48)
+
+답변 아래에 관련 레시피 카드가 나옵니다. 두부계란전처럼 추천된 카드에서 다시 필요량과 부족량을 볼 수 있습니다. 기본 추천 모드는 등록한 재고와 앱의 레시피를 이용합니다.
+
+### 33 · 장 볼 때 휴대폰으로 확인  (10:48–11:06)
+
+밖에서 장을 보는 상황이라면 휴대폰에서도 내 재고를 확인할 수 있습니다. 오른쪽은 추가 등록을 마친 계정의 모바일 대시보드입니다. 장보기 전에 임박 수와 필요한 품목을 확인할 수 있습니다.
+
+### 34 · 시연에서 직접 확인한 결과  (11:06–11:26)
+
+기능을 실행하면서 목록 두 품목이 저장되는지, 바코드로 상품명이 들어오는지 확인했습니다. 또 달걀 보유량을 두 개에서 세 개로 저장하자 2인분의 ‘한 개 부족’이 ‘준비 완료’로 바뀌었습니다.
+
+### 35 · 실제 영수증과 AI 호출은 더 확인  (11:26–11:44)
+
+가입과 로그인부터 장보기 뒤 재고 수정까지는 배포 사이트에서 직접 해 봤습니다. 영수증과 AI 생성은 로컬 모의 응답으로 시연했고, 실제 영수증의 인식 품질과 운영 환경의 AI 응답은 더 확인해야 합니다.
+
+### 36 · 먼저 쓸 재료부터 오늘의 한 끼까지  (11:44–12:00)
+
+처음에는 두부계란전 2인분에 달걀 한 개가 부족했습니다. 장을 보고 수량을 고치자 준비 완료로 바뀌었습니다. 냉장고의 기록을 실제 한 끼에 쓰는 과정입니다. 감사합니다.
+
+## 7. 팀원별 발표 역할 분배안
+
+| 팀원 수 | 순서 | 구간 | 설명할 기능 |
+| --- | --- | --- | --- |
+| 2명 | 1 | 01–19장 · 6:19 | 시작·기한 확인·등록·추천 목록 |
+| 2명 | 2 | 20–36장 · 5:41 | 인분 비교·장보기·개인화·AI·마무리 |
+| 3명 | 1 | 01–12장 · 3:59 | 소개·대시보드·내 냉장고·등록 시작 |
+| 3명 | 2 | 13–25장 · 4:35 | 등록 검토·레시피 비교·장보기 |
+| 3명 | 3 | 26–36장 · 3:26 | 개인화·AI·모바일·검증과 마무리 |
+| 4명 | 1 | 01–09장 · 3:01 | 소개·로그인·대시보드·기한 |
+| 4명 | 2 | 10–18장 · 3:00 | 재고 수정·식재료 등록·추천 카드 |
+| 4명 | 3 | 19–27장 · 3:10 | 추천 필터·수량 비교·장보기·개인화 |
+| 4명 | 4 | 28–36장 · 2:49 | AI·요리 도우미·모바일·마무리 |
+
+팀원 수와 실제 개발 담당은 **확인 필요**입니다. 위 분배안은 2–4명 발표를 가정했습니다.
 
 ## 8. 예상 질문과 모범 답변
 
-### 01 React와 Spring Boot를 선택한 이유는 무엇인가요?
+### 01 · 로그인하는 이유는 무엇인가요?
 
-프로젝트의 기존 구조를 활용하면서 재고 목록·대시보드·추천 상세에 같은 데이터를 다른 방식으로 표현하기 위해 React 컴포넌트를 사용했습니다. Spring Boot에서는 Security, JPA, Scheduler와 Batch를 같은 서버에서 구성했습니다. 이 선택의 근거는 코드의 역할 분담과 기존 프로젝트 구조입니다.
+재고와 장바구니, 취향 설정을 계정에 연결해 두기 위해서입니다. 다시 로그인하면 이전에 입력한 재료를 이어서 관리할 수 있습니다.
 
-### 02 왜 MySQL과 Flyway를 함께 쓰나요?
+### 02 · 대시보드의 ‘오늘까지’와 ‘임박’을 더해도 되나요?
 
-계정과 재고, 공통 레시피와 필요 재료는 1:N 관계입니다. MySQL에서 외래 키와 중복 방지 제약을 두고, Flyway로 스키마 변경과 초기 데이터를 V1~V11까지 차례로 적용합니다. Hibernate는 ddl-auto: validate로 엔티티와 스키마의 일치를 검사합니다.
+오늘까지 1개는 임박 4개에 포함됩니다. 임박은 오늘부터 3일 후까지이고, 오늘까지 카드는 당일 재료를 강조해 보여 줍니다.
 
-### 03 일치율 100%면 실제로 바로 요리할 수 있나요?
+### 03 · 유통기한을 모르는 재료는 어떻게 하나요?
 
-일치율은 보유한 필요 재료 종류 수를 필요한 전체 종류 수로 나눈 값입니다. 두부계란전에 네 종류가 다 있어 100%여도 계란이 두 개면 세 개 중 한 개가 부족합니다. 조리 가능 필터는 필요한 양을 모두 충족한 메뉴만 보여 줍니다.
+등록 화면에서 기한을 비워 두고 저장할 수 있습니다. 목록에서는 기한 미등록으로 구분하고 기한이 임박한 재료의 건수에는 포함하지 않습니다.
 
-### 04 동의어와 서로 다른 단위는 어떤 기준으로 처리하나요?
+### 04 · 달력의 날짜를 누르면 무엇이 바뀌나요?
 
-IngredientNames가 달걀과 계란 같은 등록된 동의어를 대표 이름으로 맞춥니다. 같은 이름의 유효 재고를 합산할 때 kg과 g, L과 mL를 환산합니다. 팩과 g처럼 제품마다 관계가 달라지는 단위는 단위 불일치로 표시합니다.
+선택한 날짜에 유통기한이 도래하는 재료가 오른쪽 목록에 표시됩니다. 월을 옮기거나 오늘 버튼으로 돌아올 수 있습니다.
 
-### 05 임박 재료를 더 우선하는 점수도 만들 수 있지 않나요?
+### 05 · 장보기 목록은 어떻게 한꺼번에 등록하나요?
 
-가능합니다. 현재 구현은 가중치를 섞기보다 일치율을 먼저 평가하고, 같을 때 임박 재료 활용 수를 봅니다. 이어 부족 종류가 적고 조리 시간이 짧은 순으로 정렬합니다. 비교 순서를 설명하기 쉽고, 운영에서는 사용자가 원하는 우선 기준을 별도로 실험할 수 있습니다.
+예를 들어 브로콜리 250g과 바나나 2개를 두 줄로 붙여넣습니다. 선택 목록에서 이름과 단위를 확인한 뒤 내용을 수정하거나 묶어서 저장합니다.
 
-### 06 D-Day를 매일 배치로 갱신하지 않는 이유는 무엇인가요?
+### 06 · 바코드로 유통기한도 알 수 있나요?
 
-남은 날은 유통기한 날짜에서 한국 시간 기준 오늘을 빼면 계산할 수 있습니다. 조회 시 한 번 계산하면 자정에 전체 재고를 수정하는 작업이 필요 없습니다. 배치는 오늘부터 3일 후까지 및 전날 만료된 재료를 앱 알림으로 기록하는 역할을 합니다.
+바코드 조회로 상품명을 불러옵니다. 실제로 사 온 상품의 유통기한은 제품 포장에 표시된 날짜를 보고 입력합니다.
 
-### 07 등록 버튼을 두 번 누르거나 응답이 끊기면 어떻게 되나요?
+### 07 · 영수증 결과를 자동으로 재고에 저장하나요?
 
-일괄 등록은 UUID를 보내고 서버가 본문 해시와 기존 응답을 기록합니다. 같은 요청을 다시 보내면 반환한 결과를 재사용합니다. 같은 UUID에 내용이 달라지면 409로 거절하며, 행 잠금과 트랜잭션으로 재고와 처리 기록을 함께 다룹니다.
+품목, 수량, 기한을 검토할 수 있는 초안이 먼저 표시됩니다. 사용자가 필요한 내용만 남기고 수정한 뒤 저장합니다. 제안 기한은 추정값입니다.
 
-### 08 기본 추천과 AI는 각각 어떤 데이터를 사용하나요?
+### 08 · 일치율 100%면 지금 요리할 수 있나요?
 
-기본 추천은 MySQL의 공통 레시피와 본인 재고를 인분별로 비교합니다. AI 생성은 선택한 본인 재료의 이름·수량·단위와 개인화 조건, 선택 요청을 사용합니다. 생성 결과는 공통 레시피와 별도의 사용자 이력으로 저장합니다.
+두부계란전의 네 종류를 모두 가지고 있어도 달걀 2개로는 2인분에 하나가 부족합니다. 일치율과 별도로 실제 필요 수량과 부족량을 확인하고, 조리 가능 필터는 그 양을 모두 충족할 때 적용합니다.
 
-### 09 AI의 잘못된 레시피나 알레르기 문제는 어떻게 다루나요?
+### 09 · 1인분과 2인분을 바꾸면 무엇이 달라지나요?
 
-정해진 JSON Schema로 모델에 응답을 요청한 뒤 서버가 형식과 제외 재료를 검사합니다. 조건을 위반하면 한 번 재요청하고 계속 위반하면 오류를 반환합니다. 재료명과 문구 기반 검사이므로 제품의 전체 원재료 및 교차 오염 여부는 확인이 필요합니다.
+같은 냉장고 재고로 계산하되 레시피의 필요량이 인분에 맞춰 바뀝니다. 시연에서는 계란이 1인분에 1.5개, 2인분에 3개가 필요했습니다.
 
-### 10 영수증이나 바코드에서 얻은 기한을 믿어도 되나요?
+### 10 · 장바구니에서 구매를 체크하면 재고가 자동으로 늘어나나요?
 
-영수증 인식은 품목과 보관·기한의 입력 초안을 제공하며 저장하기 전에 수정할 수 있습니다. 바코드는 상품 검색에 사용하고 제품별 표시 날짜는 사용자가 확인합니다. 상품 데이터나 AI 추정에 출처와 사용자 확인 여부를 표시하는 방식이 개선 후보입니다.
+구매 체크는 장바구니 안에서 산 재료 상태를 기록합니다. 실제로 냉장고에 넣은 양은 내 냉장고에서 직접 바꿀 수 있습니다. 시연에서는 달걀을 2개에서 3개로 수정했습니다.
 
-### 11 로그인 세션과 사용자 데이터는 어떻게 관리하나요?
+### 11 · 매운맛이나 알레르기 설정은 어디에 쓰나요?
 
-로그인 후 Access Token은 메모리에 두고 Refresh Token은 HttpOnly·SameSite=Strict 쿠키로 전달합니다. Refresh Token은 DB에 해시를 저장하고 갱신 시 회전시킵니다. 서버는 재고 같은 보호 API에서 인증 사용자 ID를 기준으로 조회합니다.
+추천 목록에서 제외 재료와 매운맛 조건을 반영합니다. 재료 이름을 중심으로 거르기 때문에 식품 자체의 성분 표시는 별도로 확인해야 합니다.
 
-### 12 가장 어려웠던 부분이라고 설명할 만한 것은 무엇인가요?
+### 12 · 기본 레시피 추천과 AI 레시피는 어떻게 사용하나요?
 
-코드로 설명하기 좋은 부분은 만료 상태, 동의어, 단위와 인분을 하나의 추천 계산에 반영하는 과정입니다. 이 경우 종류 일치율과 부족 수량을 분리하고, 단위가 맞지 않는 상황과 만료 재고까지 추천 단위 테스트에서 검증했습니다. 누가 담당했는지와 실제 난이도에 대한 팀 경험은 확인 필요.
+기본 추천에서는 앱에 저장된 기존 레시피의 필요량과 내 재고를 비교합니다. AI 레시피 화면에서는 내가 쓸 재료와 인분을 선택해 새 조리법을 요청합니다.
 
-### 13 백엔드 61건 초기화 오류와 격리 사본 38건 통과는 어떤 의미인가요?
+### 13 · 기본 요리 도우미도 AI 서비스에 질문을 보내나요?
 
-원본 H2에서 V10의 다중 ADD COLUMN 구문이 오류를 일으켰습니다. 시연 사본에서는 해당 구문을 두 문장으로 나눴고, 핵심 모듈의 지정 테스트 38건이 통과했습니다. 운영에서 사용하는 MySQL과 일치하는 CI로 원본 전체를 검증하는 것이 다음 단계입니다.
+대화 방식에서 기본 추천을 선택하면 앱의 재고와 공통 레시피를 기준으로 답변과 후보 카드를 만듭니다. 시연에서는 임박 재료로 만들 요리를 물었습니다.
 
-### 14 실제 OpenAI 결과를 발표에서 확인한 건가요?
+### 14 · 실제 OpenAI가 만든 화면인가요?
 
-로컬 모의 응답으로 요청·응답 경로를 재현했습니다. 앱의 실제 서버가 형식과 제외 재료를 확인하고, 보유·기본 양념·부족을 계산해서 이력에 저장하는 과정은 검증했습니다. 운영에서 실제 OpenAI의 연결과 답변 품질은 별도로 확인해야 합니다.
+발표의 요리 생성 결과와 영수증 품목 검토는 로컬 모의 응답을 사용했습니다. 요청, 응답 표시, 재료별 상태와 생성 이력은 실제 프로그램 화면에서 확인했습니다.
 
-### 15 배포 캡처와 로컬 캡처의 출처를 왜 표시했나요?
+### 15 · 이 서비스에서 시연으로 확인하지 못한 것은 무엇인가요?
 
-12월 2일에는 배포 공개 화면 2장을 직접 찍었습니다. 로그인 후에는 준비한 시연 데이터와 격리된 로컬 환경에서 기능을 실행했습니다. 12월 3일 배포 상태 조회가 시간 초과됐으므로 발표는 캡처로 끝까지 진행할 수 있게 구성했습니다.
+배포에서 로그인과 재고 등록, 추천, 장보기, 재고 갱신을 실행했습니다. 운영의 실제 OpenAI 호출과 카메라 실물 인식은 이어서 검증해야 합니다.
 
-### 16 유사한 앱과 비교해 이 프로젝트가 보여 주는 차이는 무엇인가요?
+### 16 · 개발할 때 어려운 지점으로 무엇을 설명할 수 있나요?
 
-기록한 수량과 기한을 사용자별 레시피 추천에 연결한 점입니다. 예를 들어 기한이 임박한 재료를 우선 고려하고 1·2인분에 따라 부족량을 계산한 뒤 장바구니로 넘깁니다. 시장의 다른 제품 대비 우월성이나 절감률은 비교 자료와 실제 측정이 필요합니다.
+종류가 모두 있다는 사실과 수량이 모두 충분하다는 사실을 구분한 점을 설명할 수 있습니다. 2인분 필요 계란 3개와 재고 2개를 화면에서 비교하면 두 판단의 차이가 드러납니다.
 
-### 17 실서비스로 키우려면 무엇을 먼저 개선하겠습니까?
+### 17 · 왜 React와 Spring Boot를 썼나요?
 
-운영과 동일한 MySQL로 자동 통합 검증을 만들고 실제 배포의 로그인·AI·영수증 흐름을 반복해 보겠습니다. 다음으로 업로드 사진의 영속 저장과 자정 배치 누락 복구를 우선하겠습니다. 푸시·가족 공유는 그 뒤의 제품 확장 후보입니다.
+지금 코드에서 React는 인분·필터 변화에 따라 목록과 상세 창을 다시 표시합니다. Spring Boot는 사용자를 인증하고 재고 수정과 장바구니 저장을 비롯한 API 처리를 담당합니다. 팀의 최초 기술 선정 당시의 비교 기록은 확인이 필요합니다.
 
-### 18 알림이 중복되지 않는 근거는 무엇인가요?
+### 18 · 구매 체크와 동시에 재고를 더할 수도 있나요?
 
-날짜로 배치의 작업 인스턴스를 구분하고, 재료 ID·알림 종류·알림 날짜 조합에 고유 제약을 둡니다. 같은 날짜 작업과 알림의 중복을 막는 구조입니다. 시연 사본에서 알림 4건 생성과 읽음 처리를 직접 확인했습니다.
+구현하려면 실제 구매 수량과 보관 기한을 함께 확정해야 합니다. 장바구니의 필요량만큼 사지 않았거나 같은 품목을 기존 재고와 다른 날짜로 관리할 수도 있기 때문입니다. 현재 화면에서는 구매를 체크하고 실제 수량을 냉장고에서 수정합니다.
 
-## 9. 평가 기준별 점검
+### 19 · 등록 중 네트워크가 끊기면 두 번 저장되나요?
 
-| 평가 항목 | 발표 준비 점검 |
+목록 등록 요청은 사용자별 요청 ID와 본문 해시를 기록합니다. 같은 ID로 같은 내용을 재시도하면 이전 결과를 반환하고, ID를 유지한 채 다른 내용을 보내면 409를 반환합니다. 로컬에서 같은 요청을 다시 보내 같은 등록 결과를 확인했습니다.
+
+### 20 · 메모 앱에 재고를 적어 두는 방식과 어떤 차이가 있나요?
+
+대시보드가 먼저 쓸 재료를 보여 주고, 선택한 레시피에서 인분별로 부족한 양을 표시합니다. 이번 예에서는 달걀 한 개를 장바구니에 넣고 재고를 고친 결과가 같은 레시피에 반영됐습니다.
+
+## 9. 평가 기준별 자체 점검과 보완
+
+| 평가 기준 | 발표에서 확인할 부분 |
 | --- | --- |
-| 발표시간 25점 | 24장 배정 합계는 12:00입니다. 발표자 교대와 화면 포인팅을 슬라이드별 배정 안에서 연습합니다. |
-| 발표태도 25점 | 화면에서 입력·서버 처리·결과를 설명합니다. 15번의 1인분과 2인분, 23번의 두 테스트 범위를 담당자가 숫자까지 말할 수 있는지 확인합니다. |
-| 전달력 25점 | 등록과 기한 확인 뒤 추천과 장보기로 이어집니다. 강조 위치를 가리키고 필요한 만큼만 확대 설명합니다. |
-| PPT 내용 25점 | 문제, 기술과 설계, 기능 화면, 코드, 실제 검증과 운영 개선을 제시합니다. 공개 캡처·로컬 실행·모의 응답의 출처를 구분합니다. |
+| 발표시간 25점 | 36장 합계 12:00. 화면 짚기와 발표자 교대도 장별 배정 안에서 진행합니다. 별도로 적용되는 수업 제한이 있는지 확인이 필요합니다. |
+| 발표태도 25점 | 20·21장에서 달걀 보유량은 그대로라는 점을 짚고, 23·24장에서 구매 체크와 재고 수정을 실제 버튼 이름으로 설명합니다. |
+| 전달력 25점 | 버튼을 누르기 전후의 화면을 나눴습니다. 각 화면에서 바뀌는 수량과 상태를 확인하고 다음 화면으로 넘깁니다. |
+| PPT 내용 25점 | 생활 속 문제에서 시작해 등록, 추천, 구매, 재고 갱신과 확인 결과까지 이어집니다. 배포에서 실행한 기능과 모의 응답을 쓴 기능을 화면에서 확인할 수 있습니다. |
 
-최종 리허설에서는 7번의 공개 화면, 9번의 로컬 배치, 15번의 실제 수량 차이, 23번의 원본 테스트와 사본 테스트 범위를 발표자가 구분해 말합니다.
+핵심 장면은 21번의 달걀 1개 부족과 25번의 준비 완료입니다. 리허설에서 두 장의 바뀐 수치를 말하고, 마지막 검증 장에서 공개 배포의 확인 범위를 밝혀 둡니다.
